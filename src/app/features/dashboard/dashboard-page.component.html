@@ -1,0 +1,102 @@
+@if (loading()) {
+  <div class="pulse flex flex-col gap-6 animate-pulse opacity-70" aria-busy="true" aria-live="polite">
+    <div class="h-10 rounded-xl bg-[var(--ead-border)]"></div>
+    <div class="grid gap-6 md:grid-cols-3 md:gap-8">
+      <div class="h-32 rounded-2xl bg-[var(--ead-border)]"></div>
+      <div class="h-32 rounded-2xl bg-[var(--ead-border)]"></div>
+      <div class="h-32 rounded-2xl bg-[var(--ead-border)]"></div>
+    </div>
+    <div class="h-48 rounded-2xl bg-[var(--ead-border)]"></div>
+  </div>
+} @else {
+  <ead-page-hero eyebrow="Painel" title="Olá — pronto para o próximo bloco?"
+    subtitle="Uma vista limpa das suas pendências e do ritmo nos cursos. Menos navegação, mais foco." />
+  <section class="flex flex-wrap gap-3 mb-10 md:mb-12" aria-label="Resumo rápido">
+    <ead-stat-pill icon="local_fire_department" label="Streak estimado" [value]="gamification.streakDays()" />
+    <ead-stat-pill icon="military_tech" label="Nível" [value]="gamification.level()" />
+    <ead-stat-pill icon="assignment" label="Tarefas em aberto" [value]="tasks().length" />
+  </section>
+
+  <div class="grid gap-8 md:gap-10 md:grid-cols-12 items-stretch mb-14 md:mb-16">
+    <ead-glass-card class="md:col-span-4">
+      <div class="flex items-start gap-5">
+        <ead-progress-ring [percent]="gamification.nextLevelProgress()" />
+        <div class="space-y-1">
+          <h2 class="font-display font-semibold text-lg text-[var(--ead-fg)]">XP & nível</h2>
+          <p class="text-sm text-[var(--ead-muted)] leading-relaxed">
+            {{ gamification.totalXp() }} XP · nível {{ gamification.level() }} · próximo degrau
+            {{ gamification.nextLevelProgress() }}%</p>
+        </div>
+      </div>
+    </ead-glass-card>
+
+    <ead-glass-card class="md:col-span-8">
+      <div class="flex flex-col md:flex-row md:items-center gap-6">
+        <div class="flex-1 space-y-2">
+          <h2 class="font-display font-semibold text-xl text-[var(--ead-fg)]">Continue de onde parou</h2>
+          <p class="text-[var(--ead-muted)] text-sm md:text-[15px]">
+            {{
+              avgProgress()
+                ? 'Ótimo ritmo médio nos cursos · abra uma trilha e marque suas aulas concluídas.'
+                : 'Comece pela lista de cursos — seu progresso aparece aqui automaticamente.'
+            }}
+          </p>
+        </div>
+        <a mat-flat-button color="primary" routerLink="/cursos" class="!rounded-xl !px-6 !font-medium shrink-0"
+          ><mat-icon class="material-icons">arrow_forward</mat-icon>Acessar cursos</a
+        >
+      </div>
+      <mat-progress-bar class="!mt-6 !rounded-full" mode="determinate" [value]="avgProgress()"></mat-progress-bar>
+    </ead-glass-card>
+  </div>
+
+  <section class="grid gap-6 md:grid-cols-3 md:gap-8 mb-14 md:mb-16" aria-label="Resumo dos cursos e tarefas">
+    @for (c of courses(); track c.cursoEadId) {
+      <ead-glass-card>
+        <div class="flex justify-between gap-4 items-start">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-[var(--ead-accent)] mb-1">Curso</p>
+            <h3 class="font-display font-semibold text-lg text-[var(--ead-fg)] leading-snug">{{ c.nome }}</h3>
+          </div>
+          <mat-icon class="text-[var(--ead-accent)]">library_books</mat-icon>
+        </div>
+        <p class="mt-4 text-[var(--ead-muted)] text-sm">{{ c.percentual | number : '1.0-1' }}% completo</p>
+        <a mat-stroked-button class="mt-6 !rounded-xl" [routerLink]="['/cursos', c.cursoEadId]"
+          ><mat-icon>open_in_new</mat-icon>Acessar grade</a
+        >
+      </ead-glass-card>
+    }
+
+    @if (courses().length === 0) {
+      <div class="md:col-span-3 ead-glass p-10 text-center text-[var(--ead-muted)]">
+        Nenhuma matrícula EAD encontrada ainda para este usuário.
+      </div>
+    }
+  </section>
+
+  @if (nextTask(); as t) {
+    <section class="space-y-5 md:space-y-6" aria-labelledby="task-head">
+      <h2 id="task-head" class="font-display text-lg font-semibold text-[var(--ead-fg)] pt-1">
+        Próxima tarefa sugerida
+      </h2>
+      <ead-glass-card>
+        <div class="flex flex-col lg:flex-row lg:items-center gap-6">
+          <div class="flex-1 space-y-1">
+            <p class="text-xs text-[var(--ead-accent)] font-semibold uppercase tracking-wide">{{ t.nomeCurso }}</p>
+            <h3 class="font-display font-semibold text-[var(--ead-fg)]">{{ t.titulo }}</h3>
+            <p class="text-sm text-[var(--ead-muted)]">{{ t.nomeDisciplina }}</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a
+              mat-flat-button
+              color="accent"
+              class="!rounded-xl"
+              [routerLink]="['/estudar', t.cursoEadId, 'disciplina', t.disciplinaEadId, 'conteudo', t.conteudoId]"
+              >Ir para material</a
+            ><a mat-stroked-button class="!rounded-xl" routerLink="/tarefas">Ver todas</a>
+          </div>
+        </div>
+      </ead-glass-card>
+    </section>
+  }
+}

@@ -1,0 +1,70 @@
+<div class="onb-wrapper min-h-[100dvh] flex flex-col">
+  <header class="flex items-center justify-between px-4 py-4 md:px-10 backdrop-blur-md border-b border-[var(--ead-border)] bg-[color-mix(in_srgb,var(--ead-surface)_75%,transparent)]">
+    <span class="font-display text-xl font-semibold tracking-tight text-[var(--ead-fg)]">THEONE · EAD</span>
+    <ead-theme-toggle />
+  </header>
+
+  <div class="flex-1 flex flex-col items-center justify-center px-4 py-12 md:py-16">
+    <div class="ead-glass-strong max-w-lg w-full p-8 md:p-10 space-y-6 motion-safe:animate-fade-up">
+      @switch (step) {
+        @case (0) {
+          <span class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ead-accent)]">Onboarding · 01</span>
+          <h2 class="font-display text-2xl md:text-3xl font-semibold tracking-tight text-[var(--ead-fg)]">
+            Um estúdio de aprendizagem só seu
+          </h2>
+          <p class="text-[var(--ead-muted)] leading-relaxed">
+            Interface minimalista inspirada nos melhores produtos SaaS: foco, clareza e microdetalhes que guiam você sem
+            sobrecarga cognitiva.
+          </p>
+          <mat-icon aria-hidden="true" class="onb-hero opacity-85">spatial_audio</mat-icon>
+        }
+        @case (1) {
+          <span class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ead-accent)]">Onboarding · 02</span>
+          <h2 class="font-display text-2xl md:text-3xl font-semibold tracking-tight text-[var(--ead-fg)]">
+            Progresso vivo, gamificado com leveza
+          </h2>
+          <p class="text-[var(--ead-muted)] leading-relaxed">
+            Nível, streaks e conquistas aparecem de forma contextual — reforço positivo sem distrair do que importa:
+            estudar bem.
+          </p>
+          <div class="flex gap-4 flex-wrap">
+            <mat-icon aria-hidden="true" class="onb-badge">leaderboard</mat-icon>
+            <mat-icon aria-hidden="true" class="onb-badge">model_training</mat-icon>
+            <mat-icon aria-hidden="true" class="onb-badge">emoji_events</mat-icon>
+          </div>
+        }
+        @default {
+          <span class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ead-accent)]">Onboarding · 03</span>
+          <h2 class="font-display text-2xl md:text-3xl font-semibold tracking-tight text-[var(--ead-fg)]">
+            Acessível e responsivo primeiro
+          </h2>
+          <p class="text-[var(--ead-muted)] leading-relaxed">
+            Alto contraste, skip links, modo claro ou escuro e layout que se adapta do celular ao ultrawide. Pronto para
+            escalar com você.
+          </p>
+          <mat-icon aria-hidden="true" class="onb-hero opacity-85">accessibility_new</mat-icon>
+        }
+      }
+
+      <div class="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+        @if (step > 0) {
+          <button mat-stroked-button type="button" class="!rounded-xl" (click)="back()">
+            Voltar</button>
+        }
+        <span class="flex-1"></span>
+        @if (step < 2) {
+          <button mat-flat-button color="primary" type="button" class="!rounded-xl !shadow-glow !px-6" (click)="next()">
+            Continuar
+          </button>
+        } @else {
+          <button mat-flat-button color="primary" type="button" class="!rounded-xl !shadow-glow !px-6" (click)="finish()">
+            Entrar na plataforma
+          </button>
+        }
+      </div>
+      <div class="text-center text-xs text-[var(--ead-muted)]">
+        Preferir pular? <a routerLink="/entrada" class="text-[var(--ead-accent)] font-medium no-underline">Ir direto ao login</a>
+      </div>
+    </div>
+  </div>
+</div>

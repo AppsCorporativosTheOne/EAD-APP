@@ -1,0 +1,167 @@
+@if (loading()) {
+  <div class="learn-blank flex items-center justify-center min-h-[50vh]" aria-busy="true">
+    <mat-progress-spinner diameter="40" aria-label="Carregando" />
+  </div>
+} @else {
+  @if (curso(); as crs) {
+    @if (conteudo(); as item) {
+      <div class="learn-root flex flex-col gap-6 xl:gap-10 min-h-[70vh] max-w-[1200px] mx-auto px-3 md:px-6 pb-24" id="viewer">
+        <nav class="learn-nav ead-glass px-4 py-3 rounded-2xl flex flex-wrap items-center gap-3" aria-label="Trilha">
+          <button mat-stroked-button type="button" class="!rounded-xl" (click)="navegarLista()">
+            <mat-icon aria-hidden="true">arrow_back</mat-icon>
+            Voltar à grade
+          </button>
+          <span class="grow text-sm text-[var(--ead-muted)] truncate min-w-0">
+            <span class="text-[var(--ead-fg)] font-medium">{{ crs.nome }}</span>
+            <mat-icon aria-hidden="true" class="!inline !text-[16px] align-middle px-2">arrow_right_alt</mat-icon>
+            {{ breadcrumbDisciplina()?.nome }}
+          </span>
+          @if (item.concluido) {
+            <mat-icon class="text-[var(--ead-accent)]" aria-label="Conteúdo concluído">verified</mat-icon>
+          }
+        </nav>
+
+        <div class="grid xl:grid-cols-[minmax(0,2fr)_minmax(340px,1fr)] gap-8 items-start">
+          <article class="space-y-5" tabindex="-1" aria-labelledby="learn-title">
+            <header class="space-y-3">
+              <p class="text-xs uppercase font-semibold tracking-[0.2em] text-[var(--ead-accent)]">Modo foco</p>
+              <h1 id="learn-title" class="font-display text-3xl lg:text-[2rem] font-semibold text-[var(--ead-fg)] leading-tight">
+                {{ item.titulo }}
+              </h1>
+              @if (item.bloqueado) {
+                <div class="text-[#b3261e] text-sm bg-[color-mix(in_srgb,#b3261e_12%,transparent)] rounded-xl px-4 py-2">
+                  Este conteúdo permanece bloqueado pelas regras da instituição.
+                </div>
+              }
+            </header>
+
+            <div class="media-shell ead-glass-strong rounded-3xl overflow-hidden min-h-[200px]" data-test="media-shell">
+              @if (!item.bloqueado) {
+                @if (youtubeEmbed(item.urlVideo); as ysrc) {
+                  <iframe
+                    title="Videoaula incorporada"
+                    class="aspect-video w-full border-0"
+                    [src]="ysrc"
+                    allowfullscreen
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  ></iframe>
+                } @else if (item.urlVideo && videoFile(item.urlVideo)) {
+                  <video class="aspect-video w-full bg-black" [src]="item.urlVideo!" controls preload="metadata"></video>
+                } @else if (item.tipo.toLowerCase() === 'texto' && item.conteudoTexto) {
+                  <div
+                    class="prose-shell p-6 md:p-8 text-[var(--ead-muted)] whitespace-pre-wrap text-[15px] leading-relaxed"
+                  >
+                    {{ item.conteudoTexto }}
+                  </div>
+                } @else if (item.urlSlides) {
+                  <div class="p-8 flex flex-col gap-4 items-start">
+                    <p class="text-[var(--ead-muted)]">Slides disponíveis neste material.</p>
+                    <a mat-flat-button color="primary" class="!rounded-xl" target="_blank" rel="noopener" [href]="item.urlSlides">
+                      Abrir slides
+                    </a>
+                  </div>
+                } @else if (item.tipo.toLowerCase() === 'tarefa') {
+                  <div class="p-8 space-y-3">
+                    <p class="text-[var(--ead-muted)]">Use o botão de entrega rápida para registrar no sistema.</p>
+                    <button
+                      mat-flat-button
+                      color="accent"
+                      type="button"
+                      class="!rounded-xl"
+                      [disabled]="actionBusy()"
+                      (click)="entregarTarefa()"
+                    >
+                      <mat-icon>upload</mat-icon>
+                      Entregar via API
+                    </button>
+                  </div>
+                } @else {
+                  <div class="p-8 text-[var(--ead-muted)]">Conteúdo sem URL carregável neste cliente.</div>
+                }
+              } @else {
+                <div class="p-8 text-[var(--ead-muted)]">Pré-visualização omitida pela API até liberação.</div>
+              }
+            </div>
+
+            <footer class="flex flex-wrap gap-3">
+              @if (!item.bloqueado && !item.concluido) {
+                <button
+                  mat-flat-button
+                  color="primary"
+                  type="button"
+                  class="!rounded-xl"
+                  [disabled]="actionBusy()"
+                  (click)="marcarFeito()"
+                >
+                  <mat-icon>task_alt</mat-icon>
+                  Marcar como concluído
+                </button>
+              }
+              @if (!item.bloqueado && item.concluido) {
+                <span class="text-sm px-4 py-2 rounded-xl border border-[var(--ead-accent)] text-[var(--ead-accent)]">
+                  <mat-icon class="material-icons md-24 align-middle">check_circle</mat-icon>
+                  Você já concluiu este bloco.
+                </span>
+              }
+              @if (item.tipo.toLowerCase() === 'tarefa') {
+                <a mat-stroked-button class="!rounded-xl" routerLink="/tarefas">Lista de tarefas</a>
+              }
+            </footer>
+          </article>
+
+          <aside
+            class="ead-glass chat-panel xl:sticky xl:top-24 rounded-3xl overflow-hidden flex flex-col max-h-[70vh]"
+            aria-label="Discussão da aula"
+          >
+            <header class="px-5 py-4 border-b border-[var(--ead-border)]">
+              <p class="text-xs uppercase font-semibold tracking-[0.18em] text-[var(--ead-accent)]">Fórum do conteúdo</p>
+              <p class="text-[var(--ead-muted)] text-sm mt-1">
+                Threads via endpoint <code class="forum-code">/forum/conteudo</code> com o id deste recurso.
+              </p>
+            </header>
+            @if (forumBusy()) {
+              <div class="p-10 flex justify-center"><mat-progress-spinner diameter="36" /></div>
+            } @else {
+              <div class="flex-1 overflow-y-auto p-5 space-y-4">
+                @for (thr of forumMsgs(); track thr.id ?? thr.criadoEm + thr.mensagem) {
+                  <div
+                    class="border border-[var(--ead-border)] rounded-2xl p-4 bg-[color-mix(in_srgb,var(--ead-elevated)_70%,transparent)]"
+                  >
+                    <p class="text-sm text-[var(--ead-fg)] whitespace-pre-wrap">{{ thr.mensagem }}</p>
+                    <p class="text-[11px] text-[var(--ead-muted)] mt-3">
+                      Participante {{ thr.alunoId }} · {{ thr.criadoEm | date : 'short' }}
+                    </p>
+                    @if (thr.respostas.length) {
+                      @for (r of thr.respostas; track r.criadoEm + '-' + r.alunoId + '-' + r.mensagem) {
+                        <div class="reply mt-3 pl-4 border-l-2 border-[var(--ead-accent)] text-sm">
+                          {{ r.mensagem }}
+                        </div>
+                      }
+                    }
+                  </div>
+                }
+                @if (!forumMsgs().length) {
+                  <p class="text-center text-[var(--ead-muted)] text-sm pt-12 pb-12">Primeiro a comentar? Quebre o gelo.</p>
+                }
+              </div>
+              <div class="p-5 border-t border-[var(--ead-border)]">
+                <mat-form-field appearance="outline" class="!w-full">
+                  <mat-label>Nova mensagem</mat-label>
+                  <textarea matInput [(ngModel)]="novoComentario" rows="3" placeholder="Escreva com objetividade..." maxlength="1400">
+                  </textarea>
+                </mat-form-field>
+                <button mat-flat-button color="primary" type="button" class="!rounded-xl mt-3 w-full" [disabled]="forumBusy()" (click)="enviarForum()">
+                  Publicar no fórum
+                </button>
+              </div>
+            }
+          </aside>
+        </div>
+      </div>
+    } @else {
+      <div class="ead-glass-strong rounded-3xl p-10 text-[var(--ead-muted)] max-w-xl mx-auto">Conteúdo não encontrado nesta disciplina.</div>
+    }
+  } @else {
+    <div class="ead-glass-strong rounded-3xl p-10 text-[var(--ead-muted)] max-w-xl mx-auto">Curso não carregado ou indisponível.</div>
+  }
+}

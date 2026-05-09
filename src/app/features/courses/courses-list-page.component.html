@@ -1,0 +1,45 @@
+<ead-page-hero
+  eyebrow="Catálogo"
+  title="Seus cursos EAD"
+  subtitle="Cada card abre a grade completa: disciplinas, dependências e status de bloqueio."
+/>
+
+@if (loading()) {
+  <div class="grid gap-5 md:grid-cols-2">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="h-44 rounded-2xl bg-[var(--ead-border)] animate-pulse opacity-70" aria-hidden="true"></div>
+    }
+  </div>
+} @else {
+  <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    @for (c of courses(); track c.cursoEadId) {
+      <ead-glass-card>
+        <div class="flex flex-col h-full">
+          <div class="flex justify-between items-start gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--ead-accent)]">Matrícula ativa</p>
+              <h2 class="font-display text-xl font-semibold text-[var(--ead-fg)] mt-1 leading-snug">{{ c.nome }}</h2>
+            </div>
+            <mat-icon class="text-[var(--ead-accent)] shrink-0">school</mat-icon>
+          </div>
+          <div class="mt-6 flex-1 flex flex-col justify-end gap-3">
+            <div class="flex items-baseline justify-between text-sm text-[var(--ead-muted)]">
+              <span>Progresso</span>
+              <span class="font-display font-semibold text-[var(--ead-fg)]">{{ c.percentual | number : '1.0-1' }}%</span>
+            </div>
+            <mat-progress-bar mode="determinate" [value]="c.percentual" class="!h-2 !rounded-full" />
+            <a mat-flat-button color="primary" class="!rounded-xl !mt-2" [routerLink]="['/cursos', c.cursoEadId]">
+              Abrir curso
+            </a>
+          </div>
+        </div>
+      </ead-glass-card>
+    }
+  </div>
+
+  @if (courses().length === 0) {
+    <div class="ead-glass p-12 text-center text-[var(--ead-muted)] max-w-lg mx-auto">
+      Nenhum curso listado. Verifique matrícula EAD no sistema acadêmico ou contate a secretaria.
+    </div>
+  }
+}

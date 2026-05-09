@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.62;
+  }
+}
+
+.pulse {
+  animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

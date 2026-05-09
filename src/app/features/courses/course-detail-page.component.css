@@ -1,0 +1,54 @@
+.course-header-bar.mat-mdc-progress-bar {
+  height: 6px;
+  border-radius: 999px;
+}
+
+.course-panel.mat-expanded {
+  box-shadow: var(--ead-shadow-glass);
+}
+
+.tipo-chip {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ead-accent) 12%, transparent);
+  color: var(--ead-accent);
+}
+
+.tipo-chip-done {
+  background: color-mix(in srgb, var(--ead-accent-dim) 16%, transparent);
+}
+
+.content-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--ead-accent) 14%, transparent);
+  color: var(--ead-accent);
+}
+
+.tag-outline {
+  border: 1px solid var(--ead-border);
+  border-radius: 999px;
+  padding: 0.25rem 0.85rem;
+  font-weight: 500;
+  color: var(--ead-muted);
+}
+
+.disc-blocked {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, #b3261e 15%, transparent);
+  color: #b3261e;
+}

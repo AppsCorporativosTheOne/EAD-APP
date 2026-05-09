@@ -1,0 +1,90 @@
+@if (loading()) {
+  <div class="animate-pulse space-y-6 opacity-65" aria-busy="true">
+    <div class="h-12 rounded-xl bg-[var(--ead-border)] max-w-xl"></div>
+    <div class="h-32 rounded-2xl bg-[var(--ead-border)]"></div>
+    <div class="h-64 rounded-2xl bg-[var(--ead-border)]"></div>
+  </div>
+} @else {
+  @if (err(); as msg) {
+    <div class="ead-glass-strong p-8 text-center rounded-2xl">
+      <p class="text-[var(--ead-muted)]">{{ msg }}</p>
+      <a mat-stroked-button routerLink="/cursos" class="!rounded-xl mt-4">Voltar aos cursos</a>
+    </div>
+  } @else {
+    @if (curso(); as c) {
+      <header class="mb-8 md:mb-10 flex flex-col xl:flex-row xl:items-end xl:justify-between gap-8 motion-safe:animate-fade-up">
+        <div class="max-w-3xl space-y-3">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ead-accent)]">Curso · EAD {{ c.cursoEadId }}</p>
+          <h1 class="font-display text-3xl md:text-[2.125rem] font-semibold tracking-tight text-[var(--ead-fg)]">{{ c.nome }}</h1>
+          <div class="flex flex-wrap gap-2 items-center text-sm">
+            <span class="tag-outline">{{ c.sequencial ? 'Sequencial' : 'Livre' }}</span>
+            <span class="tag-outline text-[var(--ead-muted)]">Progresso {{ c.percentual | number : '1.0-1' }}%</span>
+          </div>
+          <p class="text-[var(--ead-muted)] text-sm max-w-2xl">
+            Itens bloqueados respeitam dependências e matrícula. URLs sensíveis podem ser omitidas pela API enquanto bloqueados.
+          </p>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="c.percentual" class="course-header-bar !w-full xl:!w-64 shrink-0" />
+      </header>
+
+      <mat-accordion class="space-y-4 block" multi>
+        @for (d of c.disciplinas; track d.id) {
+          <mat-expansion-panel class="course-panel !rounded-2xl" [expanded]="$first">
+            <mat-expansion-panel-header>
+              <mat-panel-title class="!font-display !font-semibold !text-[var(--ead-fg)] !items-center gap-2">
+                <mat-icon class="!text-[var(--ead-accent)]" aria-hidden="true">{{ d.bloqueada ? 'lock' : 'menu_book' }}</mat-icon>
+                <span class="leading-snug">{{ d.nome }}</span>
+                @if (d.bloqueada) {
+                  <span class="disc-blocked" aria-label="Disciplina bloqueada">Bloqueada</span>
+                }
+              </mat-panel-title>
+              <mat-panel-description class="!justify-end !flex-none whitespace-nowrap !text-[var(--ead-muted)] !mr-2">
+                {{ d.percentual | number : '1.0-1' }}%
+              </mat-panel-description>
+            </mat-expansion-panel-header>
+
+            <div class="flex flex-col gap-3 pb-2">
+              @for (item of d.conteudos; track item.id) {
+                <ead-glass-card [muted]="item.bloqueado" class="!block">
+                  <div class="flex flex-col lg:flex-row lg:items-center gap-4">
+                    <div class="flex-1 flex gap-4 min-w-0">
+                      <div class="content-icon" aria-hidden="true">
+                        <mat-icon>{{ item.bloqueado ? 'lock' : item.concluido ? 'check_circle' : 'play_lesson' }}</mat-icon>
+                      </div>
+                      <div class="min-w-0">
+                        <p class="font-display font-semibold text-[var(--ead-fg)]">{{ item.titulo }}</p>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                          <span class="tipo-chip">{{ tipoChip(item.tipo) }}</span>
+                          @if (item.concluido) {
+                            <span class="tipo-chip tipo-chip-done">Feito</span>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex gap-2 flex-wrap lg:justify-end shrink-0">
+                      @if (!item.bloqueado) {
+                        <a
+                          mat-flat-button
+                          color="primary"
+                          class="!rounded-xl"
+                          [routerLink]="['/estudar', c.cursoEadId, 'disciplina', d.id, 'conteudo', item.id]"
+                          ><mat-icon>center_focus_weak</mat-icon>Modo foco</a
+                        >
+                      }
+                    </div>
+                  </div>
+                </ead-glass-card>
+              }
+            </div>
+          </mat-expansion-panel>
+        }
+      </mat-accordion>
+
+      @if (c.disciplinas.length === 0) {
+        <div class="ead-glass-strong p-10 rounded-2xl text-[var(--ead-muted)]">Sem disciplinas publicadas neste curso.</div>
+      }
+    } @else {
+      <div class="ead-glass-strong p-10 rounded-2xl text-[var(--ead-muted)]">Curso não carregado.</div>
+    }
+  }
+}

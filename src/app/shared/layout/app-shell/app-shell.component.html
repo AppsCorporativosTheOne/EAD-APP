@@ -1,0 +1,178 @@
+<mat-sidenav-container class="min-h-[100dvh] bg-transparent" autosize [hasBackdrop]="isMobile()">
+  <mat-sidenav
+    class="shell-drawer"
+    [class.shell-drawer--collapsed]="!isMobile() && !navRailExpanded()"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="sidenavOpened()"
+    (openedChange)="onSidenavOpenedChange($event)"
+    (transitionend)="onShellDrawerWidthTransitionEnd($event)"
+    fixedInViewport
+    data-test="nav-drawer"
+  >
+    <div class="shell-drawer-inner flex min-h-full flex-col">
+      <div class="shell-drawer-body flex min-h-0 flex-1 flex-col">
+        <div class="shell-drawer-header px-5 pt-5 pb-2">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-ead-muted">Navegar</p>
+        </div>
+        <mat-nav-list class="shell-drawer-nav !px-2">
+          <a
+            mat-list-item
+            routerLink="/painel"
+            routerLinkActive="shell-nav-active text-ead-accent"
+            [routerLinkActiveOptions]="{ exact: false }"
+            class="shell-drawer-link rounded-xl hover:bg-ead-elevated/60"
+            matTooltip="Painel"
+            [matTooltipDisabled]="!navRailTooltips()"
+            matTooltipPosition="right"
+          >
+            <mat-icon matListItemIcon>dashboard</mat-icon>
+            <span matListItemTitle class="shell-nav-label">Painel</span>
+          </a>
+          <a
+            mat-list-item
+            routerLink="/cursos"
+            routerLinkActive="shell-nav-active"
+            class="shell-drawer-link rounded-xl hover:bg-ead-elevated/60"
+            matTooltip="Meus cursos"
+            [matTooltipDisabled]="!navRailTooltips()"
+            matTooltipPosition="right"
+          >
+            <mat-icon matListItemIcon>school</mat-icon>
+            <span matListItemTitle class="shell-nav-label">Meus cursos</span>
+          </a>
+          <a
+            mat-list-item
+            routerLink="/tarefas"
+            routerLinkActive="shell-nav-active"
+            class="shell-drawer-link rounded-xl hover:bg-ead-elevated/60"
+            matTooltip="Tarefas"
+            [matTooltipDisabled]="!navRailTooltips()"
+            matTooltipPosition="right"
+          >
+            <mat-icon matListItemIcon>assignment_turned_in</mat-icon>
+            <span matListItemTitle class="shell-nav-label">Tarefas</span>
+          </a>
+        </mat-nav-list>
+
+        <div class="flex-1" aria-hidden="true"></div>
+        <div
+          class="shell-drawer-tip mx-4 mb-2 mt-6 ead-glass p-4 text-xs text-ead-muted leading-relaxed md:mb-4"
+        >
+          <mat-icon inline class="!text-[16px] align-middle mr-1 text-ead-accent">auto_awesome</mat-icon>
+          Modo foco disponível dentro de cada aula — menos ruído, mais retenção.
+        </div>
+      </div>
+
+      <div class="shell-drawer-footer hidden border-t border-[var(--ead-border)] px-2 py-2 md:flex">
+        <button
+          type="button"
+          mat-icon-button
+          class="!rounded-xl"
+          (click)="toggleNavRail()"
+          [attr.aria-expanded]="navRailExpanded()"
+          [attr.aria-label]="navRailExpanded() ? 'Recolher menu lateral' : 'Expandir menu lateral'"
+        >
+          <mat-icon>{{ navRailExpanded() ? 'chevron_left' : 'chevron_right' }}</mat-icon>
+        </button>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="!bg-transparent min-h-[100dvh] flex flex-col">
+    <mat-toolbar
+      class="sticky top-0 z-[3] backdrop-blur-glass shadow-sm px-4 md:px-6 min-h-[3.75rem]"
+      role="banner"
+      color="primary"
+    >
+      <div class="flex items-center gap-3 w-full">
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            mat-icon-button
+            class="md:!hidden rounded-xl border border-transparent"
+            (click)="toggleMobileDrawer()"
+            [attr.aria-expanded]="mobileDrawerOpened()"
+            [attr.aria-label]="mobileDrawerOpened() ? 'Fechar menu' : 'Abrir menu'"
+          >
+            <mat-icon>{{ mobileDrawerOpened() ? 'close' : 'menu' }}</mat-icon>
+          </button>
+          <a routerLink="/painel" class="flex items-center gap-2 no-underline text-inherit shrink-0" aria-label="Início THEONE">
+            <span
+              class="font-display tracking-tighter text-xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-[var(--ead-accent)] to-[var(--ead-accent-dim)]"
+              >THEONE</span
+            ><span class="hidden sm:inline font-display tracking-tighter text-xl font-semibold text-ead-fg"
+              ><span class="text-ead-muted font-normal">&nbsp;·</span> EAD</span
+            >
+          </a>
+        </div>
+        <span class="flex-1"></span>
+
+        <div class="flex items-center gap-2">
+          <ead-theme-toggle />
+          <button
+            type="button"
+            mat-mini-fab
+            color="accent"
+            class="!rounded-2xl !shadow-glow ml-1"
+            aria-label="Iniciar primeiro curso disponível"
+            routerLink="/cursos"
+          >
+            <mat-icon aria-hidden="true">play_circle</mat-icon>
+          </button>
+          <button
+            type="button"
+            mat-stroked-button
+            [matMenuTriggerFor]="userMenu"
+            class="!rounded-xl !min-w-0 !px-2 sm:!px-3 shell-btn-border"
+            aria-haspopup="menu"
+            aria-label="Conta"
+          >
+            <mat-icon class="!text-xl">account_circle</mat-icon>
+            <span class="hidden sm:inline ml-1 max-w-[10rem] truncate">{{
+              auth.loginSnapshot() ?? 'Aluno'
+            }}</span>
+          </button>
+          <mat-menu #userMenu="matMenu" xPosition="before">
+            <button mat-menu-item routerLink="/cursos"><mat-icon>school</mat-icon><span>Cursos</span></button>
+            <button mat-menu-item type="button" (click)="auth.logout()"><mat-icon>logout</mat-icon><span>Sair</span></button>
+          </mat-menu>
+        </div>
+      </div>
+    </mat-toolbar>
+
+    <main id="conteudo-principal" tabindex="-1" class="relative flex-1 px-4 py-6 md:px-8 md:py-10 max-w-[1400px] w-full mx-auto">
+      <router-outlet />
+    </main>
+
+    <nav
+      class="md:hidden sticky bottom-0 z-[2] backdrop-blur-glass border-t border-[var(--ead-border)] bg-[color-mix(in_srgb,var(--ead-surface)_85%,transparent)] px-2 py-2 flex justify-around shadow-[0_-8px_32px_rgba(0,0,0,.12)] dark:shadow-none"
+      aria-label="Navegação inferior"
+    >
+      <a
+        routerLink="/painel"
+        routerLinkActive="text-[var(--ead-accent)] bg-ead-elevated/80"
+        [routerLinkActiveOptions]="{ exact: false }"
+        class="flex flex-col items-center gap-0.5 text-xs px-3 py-1.5 rounded-xl text-ead-muted no-underline ead-transition"
+      >
+        <mat-icon inline class="!text-[22px]">widgets</mat-icon>
+        Painel
+      </a>
+      <a
+        routerLink="/cursos"
+        routerLinkActive="text-[var(--ead-accent)] bg-ead-elevated/80"
+        class="flex flex-col items-center gap-0.5 text-xs px-3 py-1.5 rounded-xl text-ead-muted no-underline ead-transition"
+      >
+        <mat-icon inline class="!text-[22px]">school</mat-icon>
+        Cursos
+      </a>
+      <a
+        routerLink="/tarefas"
+        routerLinkActive="text-[var(--ead-accent)] bg-ead-elevated/80"
+        class="flex flex-col items-center gap-0.5 text-xs px-3 py-1.5 rounded-xl text-ead-muted no-underline ead-transition"
+      >
+        <mat-icon inline class="!text-[22px]">assignment</mat-icon>
+        Tarefas
+      </a>
+    </nav>
+  </mat-sidenav-content>
+</mat-sidenav-container>

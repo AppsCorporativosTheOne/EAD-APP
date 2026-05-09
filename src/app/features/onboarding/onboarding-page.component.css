@@ -1,0 +1,21 @@
+.onb-wrapper {
+  color: var(--ead-fg);
+}
+
+.onb-hero {
+  font-size: clamp(48px, 12vw, 84px);
+  width: clamp(48px, 12vw, 84px);
+  height: clamp(48px, 12vw, 84px);
+  margin-inline: auto;
+  color: var(--ead-accent);
+}
+
+.onb-badge {
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--ead-accent) 12%, transparent);
+  color: var(--ead-accent);
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}

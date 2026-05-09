@@ -1,0 +1,4 @@
+.ead-theme-toggle-ring {
+  border: 1px solid color-mix(in srgb, var(--ead-border) 78%, transparent);
+  background: color-mix(in srgb, var(--ead-surface) 65%, transparent);
+}

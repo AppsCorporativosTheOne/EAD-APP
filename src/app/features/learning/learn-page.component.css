@@ -1,0 +1,26 @@
+.media-shell iframe,
+.media-shell video {
+  display: block;
+}
+
+.learn-nav {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 2;
+}
+
+.learn-root {
+  margin-bottom: 3rem;
+}
+
+.reply {
+  color: var(--ead-muted);
+}
+
+.forum-code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 6px;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--ead-accent) 10%, transparent);
+  color: var(--ead-accent);
+}
