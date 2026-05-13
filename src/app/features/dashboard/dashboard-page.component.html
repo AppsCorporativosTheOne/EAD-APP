@@ -7,6 +7,7 @@
       <div class="h-32 rounded-2xl bg-[var(--ead-border)]"></div>
     </div>
     <div class="h-48 rounded-2xl bg-[var(--ead-border)]"></div>
+    <div class="h-72 rounded-2xl bg-[var(--ead-border)]"></div>
   </div>
 } @else {
   <ead-page-hero eyebrow="Painel" title="Olá — pronto para o próximo bloco?"
@@ -15,6 +16,31 @@
     <ead-stat-pill icon="local_fire_department" label="Streak estimado" [value]="gamification.streakDays()" />
     <ead-stat-pill icon="military_tech" label="Nível" [value]="gamification.level()" />
     <ead-stat-pill icon="assignment" label="Tarefas em aberto" [value]="tasks().length" />
+  </section>
+
+  <section class="mb-10 md:mb-12" aria-labelledby="dash-cal-head">
+    <ead-glass-card>
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-2">
+        <div class="space-y-1 min-w-0">
+          <p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--ead-accent)]">Agenda</p>
+          <h2 id="dash-cal-head" class="font-display font-semibold text-xl text-[var(--ead-fg)]">Eventos da instituição</h2>
+          <p class="text-sm text-[var(--ead-muted)] leading-relaxed max-w-2xl">
+            Datas e avisos publicados no calendário EAD. Use os controles para mudar o mês.
+          </p>
+        </div>
+        <a
+          mat-stroked-button
+          routerLink="/calendario"
+          class="!rounded-xl shrink-0 self-start sm:self-center"
+        >
+          <mat-icon>open_in_full</mat-icon>
+          Agenda completa
+        </a>
+      </div>
+      <div class="dashboard-fc-wrap -mx-1 sm:mx-0">
+        <full-calendar [options]="dashboardCalendarOptions()" />
+      </div>
+    </ead-glass-card>
   </section>
 
   <div class="grid gap-8 md:gap-10 md:grid-cols-12 items-stretch mb-14 md:mb-16">

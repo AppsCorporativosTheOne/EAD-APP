@@ -1,0 +1,122 @@
+:host {
+  display: block;
+}
+
+/* Barra de filtros: evitar !w-full + lg:w-* (o important impede larguras no desktop). Grelha estável + busca flexível. */
+.ead-admin-users-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ead-admin-users-filters__busca,
+.ead-admin-users-filters__page-size {
+  width: 100%;
+}
+
+.ead-admin-users-filters__busca {
+  min-width: 0;
+}
+
+.ead-admin-users-filters__actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Ícone alinhado à linha dos campos (altura ~48px, centrado com os outlines). */
+.ead-admin-users-filters__refresh.mat-mdc-icon-button {
+  margin-block: 0.125rem;
+}
+
+@media (min-width: 768px) {
+  .ead-admin-users-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 11rem auto;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
+/* Valor do mat-select "Por página": tema prebuilt pode deixar o texto escuro no fundo escuro. */
+:host ::ng-deep .ead-admin-users-filters__page-size .mat-mdc-select-value,
+:host ::ng-deep .ead-admin-users-filters__page-size .mat-mdc-select-value-text {
+  color: var(--ead-fg) !important;
+}
+
+:host ::ng-deep .ead-admin-users-filters__page-size .mat-mdc-select-arrow svg {
+  fill: currentColor;
+}
+
+:host ::ng-deep .ead-admin-users-filters__page-size .mat-mdc-select-trigger {
+  color: var(--ead-fg);
+}
+
+.ead-admin-users-table {
+  --mat-table-background-color: transparent;
+}
+
+/* Células e cabeçalhos: Material MDC pode herdar cor escura — forçar tokens do layout EAD (modo claro/escuro). */
+.ead-admin-users-table .mat-mdc-header-cell {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ead-muted) !important;
+  font-weight: 600;
+}
+
+.ead-admin-users-table .mat-mdc-cell {
+  color: var(--ead-fg) !important;
+  font-size: 0.9375rem;
+}
+
+.ead-admin-users-table .mat-mdc-cell .mat-icon {
+  color: var(--ead-fg);
+}
+
+.ead-admin-users-table .mat-mdc-row:hover .mat-mdc-cell {
+  background-color: color-mix(in srgb, var(--ead-elevated) 45%, transparent);
+}
+
+.ead-admin-users-table .mat-mdc-cell,
+.ead-admin-users-table .mat-mdc-header-cell {
+  border-bottom-color: var(--ead-border);
+}
+
+/* Ícones de ação: contraste estável (o color="warn|primary" ainda colore o estado). */
+.ead-admin-action-btn.mat-mdc-icon-button:not([color]) {
+  color: var(--ead-fg);
+}
+
+.ead-admin-action-btn.mat-mdc-icon-button:not([color]) .mat-icon {
+  color: var(--ead-fg);
+}
+
+/* Paginador: labels, select e setas legíveis no dark (tokens M3 + fallback em elementos). */
+:host ::ng-deep .ead-admin-paginator.mat-mdc-paginator {
+  --mat-paginator-container-text-color: var(--ead-fg);
+  --mat-paginator-enabled-icon-color: var(--ead-muted);
+  --mat-paginator-disabled-icon-color: color-mix(in srgb, var(--ead-muted) 45%, transparent);
+  color: var(--ead-fg);
+}
+
+:host ::ng-deep .ead-admin-paginator .mat-mdc-paginator-container {
+  color: var(--ead-fg);
+}
+
+:host ::ng-deep .ead-admin-paginator .mat-mdc-paginator-page-size-label,
+:host ::ng-deep .ead-admin-paginator .mat-mdc-paginator-range-label {
+  color: var(--ead-fg);
+}
+
+:host ::ng-deep .ead-admin-paginator .mat-mdc-select-value,
+:host ::ng-deep .ead-admin-paginator .mat-mdc-select-value-text {
+  color: var(--ead-fg);
+}
+
+:host ::ng-deep .ead-admin-paginator .mat-mdc-icon-button .mat-icon {
+  color: var(--ead-muted);
+}
+
+:host ::ng-deep .ead-admin-paginator .mat-mdc-icon-button:not([disabled]):hover .mat-icon {
+  color: var(--ead-accent);
+}

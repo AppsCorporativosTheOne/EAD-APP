@@ -129,15 +129,38 @@
                   >
                     <p class="text-sm text-[var(--ead-fg)] whitespace-pre-wrap">{{ thr.mensagem }}</p>
                     <p class="text-[11px] text-[var(--ead-muted)] mt-3">
-                      Participante {{ thr.alunoId }} · {{ thr.criadoEm | date : 'short' }}
+                      {{ autorThread(thr) }} · {{ thr.criadoEm | date : 'short' }}
                     </p>
                     @if (thr.respostas.length) {
                       @for (r of thr.respostas; track r.criadoEm + '-' + r.alunoId + '-' + r.mensagem) {
-                        <div class="reply mt-3 pl-4 border-l-2 border-[var(--ead-accent)] text-sm">
-                          {{ r.mensagem }}
+                        <div class="reply mt-3 pl-4 border-l-2 border-[var(--ead-accent)] text-sm space-y-1">
+                          <p class="text-[var(--ead-fg)] whitespace-pre-wrap">{{ r.mensagem }}</p>
+                          <p class="text-[11px] text-[var(--ead-muted)]">{{ autorRespostaForum(r) }} · {{ r.criadoEm | date : 'short' }}</p>
                         </div>
                       }
                     }
+                    <div class="mt-4 pt-3 border-t border-[var(--ead-border)] space-y-2">
+                      <mat-form-field appearance="outline" class="!w-full">
+                        <mat-label>Responder</mat-label>
+                        <textarea
+                          matInput
+                          rows="2"
+                          [ngModel]="respostaPorThread()[thr.id ?? '']"
+                          (ngModelChange)="patchRespostaForum(thr.id ?? '', $event)"
+                          placeholder="Escreva uma resposta neste tópico…"
+                        ></textarea>
+                      </mat-form-field>
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        class="!rounded-xl"
+                        [disabled]="forumBusy() || !thr.id"
+                        (click)="enviarRespostaForum(thr.id)"
+                      >
+                        <mat-icon>reply</mat-icon>
+                        Enviar resposta
+                      </button>
+                    </div>
                   </div>
                 }
                 @if (!forumMsgs().length) {

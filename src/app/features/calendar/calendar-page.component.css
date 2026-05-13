@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.ead-fc-wrap {
+  --fc-border-color: var(--ead-border);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: var(--ead-surface);
+  --fc-today-bg-color: color-mix(in srgb, var(--ead-accent) 10%, transparent);
+  --fc-list-event-hover-bg-color: color-mix(in srgb, var(--ead-accent) 14%, transparent);
+}
+
+.ead-fc-wrap ::ng-deep .fc .fc-toolbar-title {
+  font-family: var(--font-display, 'Outfit', system-ui, sans-serif);
+  font-weight: 600;
+  color: var(--ead-fg);
+}
+
+.ead-fc-wrap ::ng-deep .fc .fc-button {
+  border-radius: 0.75rem;
+}
+
+/* Slide toggle “Dia inteiro”: contraste legível no dark e no light. */
+.calendar-toggle ::ng-deep .mdc-label {
+  color: var(--ead-fg);
+  font-weight: 500;
+  opacity: 0.92;
+}

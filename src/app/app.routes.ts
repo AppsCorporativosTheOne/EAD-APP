@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { onboardingGuard } from './core/guards/onboarding.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -45,6 +46,47 @@ export const routes: Routes = [
         path: 'tarefas',
         loadComponent: () =>
           import('./features/tasks/tasks-page.component').then((m) => m.TasksPageComponent),
+      },
+      {
+        path: 'calendario',
+        loadComponent: () =>
+          import('./features/calendar/calendar-page.component').then((m) => m.CalendarPageComponent),
+      },
+      {
+        path: 'admin/curriculo',
+        canActivate: [authGuard, roleGuard(['administrador'])],
+        loadComponent: () =>
+          import('./features/admin/admin-curriculum-page.component').then((m) => m.AdminCurriculumPageComponent),
+      },
+      {
+        path: 'admin/cobrancas',
+        canActivate: [authGuard, roleGuard(['administrador'])],
+        loadComponent: () =>
+          import('./features/admin/admin-cobrancas-page.component').then((m) => m.AdminCobrancasPageComponent),
+      },
+      {
+        path: 'financeiro/cobrancas',
+        canActivate: [authGuard, roleGuard(['aluno'])],
+        loadComponent: () =>
+          import('./features/financeiro/minhas-cobrancas-page.component').then((m) => m.MinhasCobrancasPageComponent),
+      },
+      {
+        path: 'correcoes',
+        canActivate: [authGuard, roleGuard(['administrador', 'professor'])],
+        loadComponent: () =>
+          import('./features/corrections/correcoes-page.component').then((m) => m.CorrecoesPageComponent),
+      },
+      {
+        path: 'forum/minhas',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/forum/forum-minhas-page.component').then((m) => m.ForumMinhasPageComponent),
+      },
+      {
+        path: 'forum/conteudo/:conteudoId',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/forum/forum-conteudo-page.component').then((m) => m.ForumConteudoPageComponent),
       },
     ],
   },

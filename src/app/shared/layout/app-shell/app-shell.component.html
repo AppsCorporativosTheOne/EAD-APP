@@ -52,6 +52,96 @@
             <mat-icon matListItemIcon>assignment_turned_in</mat-icon>
             <span matListItemTitle class="shell-nav-label">Tarefas</span>
           </a>
+          <a
+            mat-list-item
+            routerLink="/calendario"
+            routerLinkActive="shell-nav-active"
+            class="shell-drawer-link rounded-xl hover:bg-ead-elevated/60"
+            matTooltip="Agenda"
+            [matTooltipDisabled]="!navRailTooltips()"
+            matTooltipPosition="right"
+          >
+            <mat-icon matListItemIcon>calendar_month</mat-icon>
+            <span matListItemTitle class="shell-nav-label">Agenda</span>
+          </a>
+          @if (auth.isAluno()) {
+            <a
+              mat-list-item
+              routerLink="/financeiro/cobrancas"
+              routerLinkActive="shell-nav-active"
+              class="shell-drawer-link rounded-xl hover:bg-ead-elevated/60"
+              matTooltip="Minhas cobranças"
+              [matTooltipDisabled]="!navRailTooltips()"
+              matTooltipPosition="right"
+            >
+              <mat-icon matListItemIcon>receipt_long</mat-icon>
+              <span matListItemTitle class="shell-nav-label">Cobranças</span>
+            </a>
+          }
+          <a
+            mat-list-item
+            routerLink="/forum/minhas"
+            routerLinkActive="shell-nav-active"
+            class="shell-drawer-link rounded-xl hover:bg-ead-elevated/60"
+            matTooltip="Meu fórum"
+            [matTooltipDisabled]="!navRailTooltips()"
+            matTooltipPosition="right"
+          >
+            <mat-icon matListItemIcon>forum</mat-icon>
+            <span matListItemTitle class="shell-nav-label">Meu fórum</span>
+          </a>
+          @if (auth.isProfessor() || auth.isAdministrador()) {
+            <a
+              mat-list-item
+              routerLink="/correcoes"
+              routerLinkActive="shell-nav-active"
+              class="shell-drawer-link rounded-xl hover:bg-ead-elevated/60"
+              matTooltip="Correções"
+              [matTooltipDisabled]="!navRailTooltips()"
+              matTooltipPosition="right"
+            >
+              <mat-icon matListItemIcon>grading</mat-icon>
+              <span matListItemTitle class="shell-nav-label">Correções</span>
+            </a>
+          }
+          @if (auth.isAdministrador()) {
+            <a
+              mat-list-item
+              routerLink="/admin/curriculo"
+              routerLinkActive="shell-nav-active"
+              class="shell-drawer-link rounded-xl hover:bg-ead-elevated/60"
+              matTooltip="Matriz EAD"
+              [matTooltipDisabled]="!navRailTooltips()"
+              matTooltipPosition="right"
+            >
+              <mat-icon matListItemIcon>account_tree</mat-icon>
+              <span matListItemTitle class="shell-nav-label">Matriz EAD</span>
+            </a>
+            <a
+              mat-list-item
+              routerLink="/admin/cobrancas"
+              routerLinkActive="shell-nav-active"
+              class="shell-drawer-link rounded-xl hover:bg-ead-elevated/60"
+              matTooltip="Cobranças"
+              [matTooltipDisabled]="!navRailTooltips()"
+              matTooltipPosition="right"
+            >
+              <mat-icon matListItemIcon>payments</mat-icon>
+              <span matListItemTitle class="shell-nav-label">Cobranças</span>
+            </a>
+            <a
+              mat-list-item
+              routerLink="/admin/usuarios"
+              routerLinkActive="shell-nav-active"
+              class="shell-drawer-link rounded-xl hover:bg-ead-elevated/60"
+              matTooltip="Usuários EAD"
+              [matTooltipDisabled]="!navRailTooltips()"
+              matTooltipPosition="right"
+            >
+              <mat-icon matListItemIcon>group</mat-icon>
+              <span matListItemTitle class="shell-nav-label">Usuários EAD</span>
+            </a>
+          }
         </mat-nav-list>
 
         <div class="flex-1" aria-hidden="true"></div>
@@ -134,6 +224,18 @@
           </button>
           <mat-menu #userMenu="matMenu" xPosition="before">
             <button mat-menu-item routerLink="/cursos"><mat-icon>school</mat-icon><span>Cursos</span></button>
+            @if (auth.isAluno()) {
+              <button mat-menu-item routerLink="/financeiro/cobrancas"><mat-icon>receipt_long</mat-icon><span>Cobranças</span></button>
+            }
+            <button mat-menu-item routerLink="/forum/minhas"><mat-icon>forum</mat-icon><span>Meu fórum</span></button>
+            @if (auth.isProfessor() || auth.isAdministrador()) {
+              <button mat-menu-item routerLink="/correcoes"><mat-icon>grading</mat-icon><span>Correções</span></button>
+            }
+            @if (auth.isAdministrador()) {
+              <button mat-menu-item routerLink="/admin/curriculo"><mat-icon>account_tree</mat-icon><span>Matriz EAD</span></button>
+              <button mat-menu-item routerLink="/admin/cobrancas"><mat-icon>payments</mat-icon><span>Cobranças (admin)</span></button>
+              <button mat-menu-item routerLink="/admin/usuarios"><mat-icon>group</mat-icon><span>Usuários EAD</span></button>
+            }
             <button mat-menu-item type="button" (click)="auth.logout()"><mat-icon>logout</mat-icon><span>Sair</span></button>
           </mat-menu>
         </div>
@@ -172,6 +274,22 @@
       >
         <mat-icon inline class="!text-[22px]">assignment</mat-icon>
         Tarefas
+      </a>
+      <a
+        routerLink="/forum/minhas"
+        routerLinkActive="text-[var(--ead-accent)] bg-ead-elevated/80"
+        class="flex flex-col items-center gap-0.5 text-xs px-3 py-1.5 rounded-xl text-ead-muted no-underline ead-transition"
+      >
+        <mat-icon inline class="!text-[22px]">forum</mat-icon>
+        Fórum
+      </a>
+      <a
+        routerLink="/calendario"
+        routerLinkActive="text-[var(--ead-accent)] bg-ead-elevated/80"
+        class="flex flex-col items-center gap-0.5 text-xs px-3 py-1.5 rounded-xl text-ead-muted no-underline ead-transition"
+      >
+        <mat-icon inline class="!text-[22px]">calendar_month</mat-icon>
+        Agenda
       </a>
     </nav>
   </mat-sidenav-content>

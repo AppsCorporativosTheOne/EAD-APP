@@ -54,6 +54,7 @@ function readNavRailExpanded(): boolean {
 export class AppShellComponent {
   @ViewChild(MatSidenavContainer) private sidenavContainer?: MatSidenavContainer;
 
+  /** Exposto ao template para itens condicionais (perfil EAD). */
   readonly auth = inject(AuthService);
   readonly isMobile = toSignal(
     inject(BreakpointObserver).observe('(max-width: 959.98px)').pipe(map((r) => r.matches)),

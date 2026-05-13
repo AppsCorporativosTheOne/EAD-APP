@@ -1,9 +1,14 @@
+import type { EventInput } from '@fullcalendar/core';
 import { Observable, of, throwError, timer } from 'rxjs';
 import { delay, mergeMap } from 'rxjs/operators';
 import type { AuthOperacaoOkResponse, AuthResponse } from '../models/auth.models';
+import type { CursoEadResumoAdmin } from '../models/admin-curriculum.models';
+import type { ListarUsuariosEadResult, UsuarioEadListagem } from '../models/admin-usuarios.models';
+import type { TarefaEntregaCorrecaoItem } from '../models/correcao.models';
 import type { CursoDetalhe, CursoListagem } from '../models/course.models';
-import type { ForumThread } from '../models/forum.models';
+import type { ForumConteudoContexto, ForumMinhaInteracao, ForumThread } from '../models/forum.models';
 import type { EntregarTarefaBody, TarefaPendente } from '../models/tasks.models';
+import type { CobrancaParcela, CriarCobrancasBody } from '../models/cobrancas.models';
 
 const MOCK_LATENCY_MS = 220;
 
@@ -189,6 +194,8 @@ export const EAD_MOCK_AUTH_LOGIN_RESPONSE: AuthResponse = {
   accessToken: 'eyJhbWciOiJub25lIiwidHlwIjoiSldUIn0.eyJlYWQiOiJtb2NrIn0.',
   dataAcesso: new Date().toISOString(),
   login: 'aluno.mock',
+  eadRole: 'aluno',
+  perfil: 2,
 };
 
 let detalhes = new Map<number, CursoDetalhe>([
@@ -198,6 +205,94 @@ let detalhes = new Map<number, CursoDetalhe>([
 
 let forumPorConteudo = cloneForumMap(EAD_MOCK_FORUMThreads_SEED);
 let tarefasPendentes = [...EAD_MOCK_TAREFAS_PENDENTES_SEED];
+
+let adminNextCursoEadId = 103;
+let adminNextDisciplinaId = 10_000;
+let adminNextConteudoId = 100_000;
+
+const tipoConteudoNumToStr = (n: number): string => {
+  switch (n) {
+    case 1:
+      return 'video';
+    case 2:
+      return 'slide';
+    case 3:
+      return 'texto';
+    case 4:
+      return 'tarefa';
+    default:
+      return 'texto';
+  }
+};
+
+function findConteudoMockContext(conteudoId: number): ForumConteudoContexto | null {
+  for (const curso of detalhes.values()) {
+    for (const d of curso.disciplinas) {
+      const c = d.conteudos.find((x) => x.id === conteudoId);
+      if (c) {
+        return {
+          conteudoId: c.id,
+          tituloConteudo: c.titulo,
+          disciplinaEadId: d.id,
+          nomeDisciplina: d.nome,
+          cursoEadId: curso.cursoEadId,
+          nomeCurso: curso.nome,
+          cursoAcademicoId: curso.cursoAcademicoId,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+/** Eventos no formato FullCalendar / API `GET /calendario/eventos` (datas relativas ao “hoje” UTC). */
+function buildMockCalendarioSeed(): EventInput[] {
+  const now = new Date();
+  const iso = (d: Date) => d.toISOString();
+  const atOffset = (dayOffset: number, h: number, min: number) => {
+    const x = new Date(now.getTime());
+    x.setUTCDate(x.getUTCDate() + dayOffset);
+    x.setUTCHours(h, min, 0, 0);
+    return iso(x);
+  };
+  const dateOnly = (dayOffset: number) => {
+    const x = new Date(now.getTime());
+    x.setUTCDate(x.getUTCDate() + dayOffset);
+    return x.toISOString().slice(0, 10);
+  };
+  return [
+    {
+      id: 'mock-cal-1',
+      title: 'Tutoria ao vivo (mock)',
+      start: atOffset(0, 15, 0),
+      end: atOffset(0, 16, 0),
+      allDay: false,
+    },
+    {
+      id: 'mock-cal-2',
+      title: 'Prazo — lista de exercícios (mock)',
+      start: dateOnly(3),
+      allDay: true,
+    },
+    {
+      id: 'mock-cal-3',
+      title: 'Workshop de revisão (mock)',
+      start: atOffset(7, 18, 0),
+      end: atOffset(7, 19, 30),
+      allDay: false,
+      backgroundColor: '#4f46e5',
+    },
+  ];
+}
+
+let mockCalendarioEventos: EventInput[] = buildMockCalendarioSeed();
+
+function eventStartMs(ev: EventInput): number {
+  const s = ev.start;
+  if (s == null) return Number.NaN;
+  const d = s instanceof Date ? s : new Date(s as string);
+  return d.getTime();
+}
 
 function cloneCurso(c: CursoDetalhe): CursoDetalhe {
   return structuredClone(c);
@@ -216,11 +311,96 @@ function mockDelay<T>(obs: Observable<T>): Observable<T> {
 export function mockAuthLogin$(login: string): Observable<AuthResponse> {
   const trimmed = login.trim();
   const loginSnap = trimmed || EAD_MOCK_AUTH_LOGIN_RESPONSE.login || 'aluno.mock';
+  const lower = loginSnap.toLowerCase();
+  let eadRole = EAD_MOCK_AUTH_LOGIN_RESPONSE.eadRole ?? 'aluno';
+  let perfil = EAD_MOCK_AUTH_LOGIN_RESPONSE.perfil ?? 2;
+  if (lower.includes('admin')) {
+    eadRole = 'administrador';
+    perfil = 3;
+  } else if (lower.includes('professor') || lower.includes('prof.')) {
+    eadRole = 'professor';
+    perfil = 1;
+  }
   const res: AuthResponse = {
     ...EAD_MOCK_AUTH_LOGIN_RESPONSE,
     login: loginSnap,
+    eadRole,
+    perfil,
   };
   return mockDelay(of(res));
+}
+
+export function mockListarCalendarioEventos$(startStr: string, endStr: string): Observable<EventInput[]> {
+  const startMs = new Date(startStr).getTime();
+  const endMs = new Date(endStr).getTime();
+  const out = mockCalendarioEventos.filter((ev) => {
+    const t = eventStartMs(ev);
+    return !Number.isNaN(t) && t >= startMs && t < endMs;
+  });
+  return mockDelay(of(structuredClone(out)));
+}
+
+export function mockCriarCalendarioEvento$(body: {
+  title: string;
+  start: string;
+  end?: string | null;
+  allDay?: boolean;
+  backgroundColor?: string | null;
+  borderColor?: string | null;
+  textColor?: string | null;
+}): Observable<string> {
+  const id = `mock-cal-${Date.now()}`;
+  const ev: EventInput = {
+    id,
+    title: body.title,
+    start: body.start,
+    end: body.end ?? undefined,
+    allDay: body.allDay ?? false,
+    backgroundColor: body.backgroundColor ?? undefined,
+    borderColor: body.borderColor ?? undefined,
+    textColor: body.textColor ?? undefined,
+  };
+  mockCalendarioEventos = [...mockCalendarioEventos, ev];
+  return mockDelay(of(id));
+}
+
+export function mockAtualizarCalendarioEvento$(
+  id: string,
+  body: Partial<{
+    title: string;
+    start: string;
+    end: string | null;
+    allDay: boolean;
+    backgroundColor: string | null;
+    borderColor: string | null;
+    textColor: string | null;
+  }>,
+): Observable<void> {
+  const idx = mockCalendarioEventos.findIndex((e) => e.id === id);
+  if (idx < 0) {
+    return timer(MOCK_LATENCY_MS).pipe(mergeMap(() => throwError(() => ({ status: 404 }))));
+  }
+  const cur = mockCalendarioEventos[idx]!;
+  mockCalendarioEventos[idx] = {
+    ...cur,
+    ...(body.title !== undefined ? { title: body.title } : {}),
+    ...(body.start !== undefined ? { start: body.start } : {}),
+    ...(body.end !== undefined ? { end: body.end ?? undefined } : {}),
+    ...(body.allDay !== undefined ? { allDay: body.allDay } : {}),
+    ...(body.backgroundColor !== undefined ? { backgroundColor: body.backgroundColor ?? undefined } : {}),
+    ...(body.borderColor !== undefined ? { borderColor: body.borderColor ?? undefined } : {}),
+    ...(body.textColor !== undefined ? { textColor: body.textColor ?? undefined } : {}),
+  };
+  return mockDelay(of(void 0));
+}
+
+export function mockExcluirCalendarioEvento$(id: string): Observable<void> {
+  const before = mockCalendarioEventos.length;
+  mockCalendarioEventos = mockCalendarioEventos.filter((e) => e.id !== id);
+  if (mockCalendarioEventos.length === before) {
+    return timer(MOCK_LATENCY_MS).pipe(mergeMap(() => throwError(() => ({ status: 404 }))));
+  }
+  return mockDelay(of(void 0));
 }
 
 export function mockListarMatriculas$(): Observable<CursoListagem[]> {
@@ -292,6 +472,7 @@ export function mockPostForum$(conteudoId: number, mensagem: string): Observable
     tipo: 'conteudo',
     referenciaId: conteudoId,
     alunoId: 1,
+    autorLogin: 'aluno.mock',
     mensagem,
     criadoEm: new Date().toISOString(),
     respostas: [],
@@ -299,6 +480,178 @@ export function mockPostForum$(conteudoId: number, mensagem: string): Observable
   const arr = [...(forumPorConteudo.get(conteudoId) ?? []), novo];
   forumPorConteudo.set(conteudoId, arr);
   return mockDelay(of({ id: novo.id ?? 'mock' }));
+}
+
+export function mockResponderForumThread$(threadId: string, mensagem: string): Observable<void> {
+  for (const threads of forumPorConteudo.values()) {
+    const thr = threads.find((t) => t.id === threadId);
+    if (thr) {
+      thr.respostas = [
+        ...thr.respostas,
+        { alunoId: 0, autorLogin: 'staff.mock', mensagem, criadoEm: new Date().toISOString() },
+      ];
+      break;
+    }
+  }
+  return mockDelay(of(void 0));
+}
+
+export function mockAdminCurriculumListarCursos$(): Observable<CursoEadResumoAdmin[]> {
+  const list: CursoEadResumoAdmin[] = [...detalhes.values()].map((c) => ({
+    cursoEadId: c.cursoEadId,
+    cursoAcademicoId: c.cursoAcademicoId,
+    nome: c.nome,
+    sequencial: c.sequencial,
+  }));
+  return mockDelay(of(list));
+}
+
+export function mockAdminCurriculumDetalhe$(cursoEadId: number): Observable<CursoDetalhe> {
+  const c = detalhes.get(cursoEadId);
+  return mockDelay(of(cloneCurso(c ?? EAD_MOCK_CURSO_DETALHE_101_SEED)));
+}
+
+export interface MockCriarCursoEadBody {
+  cursoAcademicoId: number;
+  nome: string;
+  sequencial: boolean;
+}
+
+export interface MockCriarDisciplinaBody {
+  nome: string;
+  ordem: number;
+}
+
+export interface MockCriarConteudoBody {
+  titulo: string;
+  tipo: number;
+  ordem: number;
+  urlVideo?: string | null;
+  urlSlides?: string | null;
+  conteudoTexto?: string | null;
+  duracaoSegundos?: number | null;
+}
+
+export function mockAdminCriarCurso$(body: MockCriarCursoEadBody): Observable<number> {
+  const id = adminNextCursoEadId++;
+  detalhes.set(id, {
+    cursoEadId: id,
+    cursoAcademicoId: body.cursoAcademicoId,
+    nome: body.nome,
+    sequencial: body.sequencial,
+    percentual: 0,
+    disciplinas: [],
+    progresso: null,
+  });
+  return mockDelay(of(id));
+}
+
+export function mockAdminCriarDisciplina$(cursoEadId: number, body: MockCriarDisciplinaBody): Observable<number> {
+  const curso = detalhes.get(cursoEadId);
+  if (!curso) return mockDelay(of(0));
+  const newId = adminNextDisciplinaId++;
+  curso.disciplinas.push({
+    id: newId,
+    nome: body.nome,
+    ordem: body.ordem,
+    percentual: 0,
+    bloqueada: false,
+    conteudos: [],
+  });
+  curso.disciplinas.sort((a, b) => a.ordem - b.ordem);
+  return mockDelay(of(newId));
+}
+
+export function mockAdminCriarConteudo$(disciplinaEadId: number, body: MockCriarConteudoBody): Observable<number> {
+  const tipoStr = tipoConteudoNumToStr(body.tipo);
+  const newId = adminNextConteudoId++;
+  for (const curso of detalhes.values()) {
+    const disc = curso.disciplinas.find((d) => d.id === disciplinaEadId);
+    if (disc) {
+      disc.conteudos.push({
+        id: newId,
+        titulo: body.titulo,
+        tipo: tipoStr,
+        ordem: body.ordem,
+        urlVideo: body.urlVideo ?? null,
+        urlSlides: body.urlSlides ?? null,
+        conteudoTexto: body.conteudoTexto ?? null,
+        duracaoSegundos: body.duracaoSegundos ?? null,
+        bloqueado: false,
+        concluido: false,
+        dataConclusao: null,
+      });
+      disc.conteudos.sort((a, b) => a.ordem - b.ordem);
+      return mockDelay(of(newId));
+    }
+  }
+  return mockDelay(of(0));
+}
+
+export function mockListarCorrecoesEntregas$(): Observable<TarefaEntregaCorrecaoItem[]> {
+  const item: TarefaEntregaCorrecaoItem = {
+    id: 'mock-entrega-1',
+    estudanteId: 77,
+    conteudoId: 3004,
+    cursoAcademicoId: 9001,
+    cursoEadId: 101,
+    nomeCurso: 'UX Research aplicado (mock)',
+    disciplinaEadId: 201,
+    nomeDisciplina: 'Fundamentos e discovery',
+    tituloConteudo: 'Hands-on mini-projeto (tarefa)',
+    observacao: 'Segue em anexo o PDF com as hipóteses.',
+    urlArquivo: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+    entregueEm: new Date().toISOString(),
+    pendenteCorrecao: true,
+    nota: null,
+    comentarioCorrecao: null,
+    avaliadoEm: null,
+    avaliadoPor: null,
+  };
+  return mockDelay(of([item]));
+}
+
+export function mockListarMinhasInteracoesForum$(): Observable<ForumMinhaInteracao[]> {
+  const items: ForumMinhaInteracao[] = [];
+  forumPorConteudo.forEach((threads, conteudoId) => {
+    const ctx = findConteudoMockContext(conteudoId);
+    for (const thr of threads) {
+      if (!thr.id) continue;
+      items.push({
+        threadId: thr.id,
+        tipo: thr.tipo,
+        referenciaId: thr.referenciaId,
+        mensagem: thr.mensagem,
+        criadoEm: thr.criadoEm,
+        respostasCount: thr.respostas.length,
+        cursoEadId: ctx?.cursoEadId ?? null,
+        nomeCurso: ctx?.nomeCurso ?? null,
+        disciplinaEadId: ctx?.disciplinaEadId ?? null,
+        nomeDisciplina: ctx?.nomeDisciplina ?? null,
+        conteudoId: ctx?.conteudoId ?? conteudoId,
+        tituloConteudo: ctx?.tituloConteudo ?? null,
+      });
+    }
+  });
+  items.sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
+  return mockDelay(of(items));
+}
+
+export function mockForumContextoConteudo$(conteudoId: number): Observable<ForumConteudoContexto> {
+  const ctx = findConteudoMockContext(conteudoId);
+  return mockDelay(
+    of(
+      ctx ?? {
+        conteudoId,
+        tituloConteudo: 'Conteúdo (mock)',
+        disciplinaEadId: 0,
+        nomeDisciplina: '',
+        cursoEadId: 0,
+        nomeCurso: '',
+        cursoAcademicoId: 0,
+      },
+    ),
+  );
 }
 
 export function mockListarTarefasPendentes$(): Observable<TarefaPendente[]> {
@@ -326,6 +679,194 @@ export function mockTrocarSenha$(): Observable<AuthOperacaoOkResponse> {
   return mockDelay(of({ statusCodeResponse: 200, message: 'Mock: senha atualizada.', token: null }));
 }
 
+const EAD_MOCK_USUARIOS_SEED: UsuarioEadListagem[] = [
+  {
+    id: 1,
+    login: 'aluno.mock@example.com',
+    perfil: 2,
+    perfilNome: 'aluno',
+    ativo: true,
+    ultimoAcessoUtc: null,
+  },
+  {
+    id: 2,
+    login: 'professor.mock@example.com',
+    perfil: 1,
+    perfilNome: 'professor',
+    ativo: true,
+    ultimoAcessoUtc: new Date().toISOString(),
+  },
+  {
+    id: 3,
+    login: 'admin.mock@example.com',
+    perfil: 3,
+    perfilNome: 'administrador',
+    ativo: true,
+    ultimoAcessoUtc: null,
+  },
+];
+
+let mockUsuariosEad: UsuarioEadListagem[] = structuredClone(EAD_MOCK_USUARIOS_SEED);
+
+function buildMockCobrancasSeed(): CobrancaParcela[] {
+  const hoje = new Date();
+  const vAguardando = new Date(hoje);
+  vAguardando.setDate(vAguardando.getDate() + 8);
+  const vFuturo = new Date(hoje);
+  vFuturo.setDate(vFuturo.getDate() + 90);
+  const vPassado = new Date(hoje);
+  vPassado.setDate(vPassado.getDate() - 3);
+  return [
+    {
+      id: 5001,
+      estudanteId: 1,
+      cursoAcademicoId: 9001,
+      nomeCurso: 'UX Research aplicado (mock)',
+      grupoId: '00000000-0000-0000-0000-000000000001',
+      tipoCobranca: 'unica',
+      indiceParcela: 1,
+      titulo: 'Taxa de certificação',
+      valorCentavos: 15000,
+      dataVencimentoUtc: vAguardando.toISOString(),
+      status: 'aguardandoPagamento',
+      administradorMarcouPago: false,
+      dataPagoUtc: null,
+      calendarioEventoId: null,
+    },
+    {
+      id: 5002,
+      estudanteId: 1,
+      cursoAcademicoId: 9001,
+      nomeCurso: 'UX Research aplicado (mock)',
+      grupoId: '00000000-0000-0000-0000-000000000002',
+      tipoCobranca: 'recorrente',
+      indiceParcela: 1,
+      titulo: 'Mensalidade',
+      valorCentavos: 19990,
+      dataVencimentoUtc: vFuturo.toISOString(),
+      status: 'indisponivel',
+      administradorMarcouPago: false,
+      dataPagoUtc: null,
+      calendarioEventoId: null,
+    },
+    {
+      id: 5003,
+      estudanteId: 1,
+      cursoAcademicoId: 9002,
+      nomeCurso: 'Arquitetura de front escalável (mock)',
+      grupoId: '00000000-0000-0000-0000-000000000003',
+      tipoCobranca: 'unica',
+      indiceParcela: 1,
+      titulo: 'Material didático',
+      valorCentavos: 5000,
+      dataVencimentoUtc: vPassado.toISOString(),
+      status: 'emAberto',
+      administradorMarcouPago: false,
+      dataPagoUtc: null,
+      calendarioEventoId: null,
+    },
+  ];
+}
+
+const EAD_MOCK_COBRANCAS_SEED: CobrancaParcela[] = buildMockCobrancasSeed();
+let mockCobrancas: CobrancaParcela[] = structuredClone(EAD_MOCK_COBRANCAS_SEED);
+
+export function mockListarMinhasCobrancas$(): Observable<CobrancaParcela[]> {
+  return mockDelay(of(mockCobrancas.filter((c) => c.estudanteId === 1).map((c) => ({ ...c }))));
+}
+
+export function mockAdminCobrancasListar$(
+  estudanteId?: number,
+  cursoAcademicoId?: number,
+): Observable<CobrancaParcela[]> {
+  let rows = [...mockCobrancas];
+  if (estudanteId && estudanteId > 0) rows = rows.filter((r) => r.estudanteId === estudanteId);
+  if (cursoAcademicoId && cursoAcademicoId > 0) rows = rows.filter((r) => r.cursoAcademicoId === cursoAcademicoId);
+  return mockDelay(of(rows.map((r) => ({ ...r }))));
+}
+
+export function mockAdminCobrancasCriar$(body: CriarCobrancasBody): Observable<{ ids: number[] }> {
+  const nextId = () => (mockCobrancas.length === 0 ? 6000 : Math.max(...mockCobrancas.map((c) => c.id)) + 1);
+  const grupo = `mock-${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
+  const ids: number[] = [];
+  const nomeCurso =
+    EAD_MOCK_CURSOS_LISTAGEM_SEED.find((c) => c.cursoAcademicoId === body.cursoAcademicoId)?.nome ?? 'Curso (mock)';
+
+  if (body.tipo === 'unica') {
+    const id = nextId();
+    ids.push(id);
+    mockCobrancas.push({
+      id,
+      estudanteId: body.estudanteId,
+      cursoAcademicoId: body.cursoAcademicoId,
+      nomeCurso,
+      grupoId: grupo,
+      tipoCobranca: 'unica',
+      indiceParcela: 1,
+      titulo: body.titulo,
+      valorCentavos: body.valorCentavos ?? null,
+      dataVencimentoUtc: body.dataVencimento ?? new Date().toISOString(),
+      status: 'indisponivel',
+      administradorMarcouPago: false,
+      dataPagoUtc: null,
+      calendarioEventoId: null,
+    });
+  } else {
+    const inicio = body.dataInicioCobranca ? new Date(body.dataInicioCobranca) : new Date();
+    const fim = body.dataFimRecorrencia ? new Date(body.dataFimRecorrencia) : new Date(inicio);
+    if (!body.dataFimRecorrencia) fim.setMonth(fim.getMonth() + 24);
+    const d0 = new Date(inicio);
+    d0.setDate(d0.getDate() + 10);
+    let d = new Date(d0);
+    let idx = 0;
+    while (d <= fim && idx < 36) {
+      idx++;
+      const id = nextId();
+      ids.push(id);
+      mockCobrancas.push({
+        id,
+        estudanteId: body.estudanteId,
+        cursoAcademicoId: body.cursoAcademicoId,
+        nomeCurso,
+        grupoId: grupo,
+        tipoCobranca: 'recorrente',
+        indiceParcela: idx,
+        titulo: body.titulo,
+        valorCentavos: body.valorCentavos ?? null,
+        dataVencimentoUtc: d.toISOString(),
+        status: 'indisponivel',
+        administradorMarcouPago: false,
+        dataPagoUtc: null,
+        calendarioEventoId: null,
+      });
+      d = new Date(d);
+      d.setMonth(d.getMonth() + 1);
+    }
+  }
+  return mockDelay(of({ ids }));
+}
+
+export function mockAdminCobrancaMarcarPago$(parcelaId: number): Observable<void> {
+  const p = mockCobrancas.find((x) => x.id === parcelaId);
+  if (p) {
+    p.status = 'pago';
+    p.administradorMarcouPago = true;
+    p.dataPagoUtc = new Date().toISOString();
+  }
+  return mockDelay(of(void 0));
+}
+
+export function mockListarUsuariosEad$(busca: string, pagina: number, tamanhoPagina: number): Observable<ListarUsuariosEadResult> {
+  const term = (busca ?? '').trim().toLowerCase();
+  const rows = term
+    ? mockUsuariosEad.filter((u) => u.login.toLowerCase().includes(term))
+    : [...mockUsuariosEad];
+  const total = rows.length;
+  const start = Math.max(0, (pagina - 1) * tamanhoPagina);
+  const itens = rows.slice(start, start + tamanhoPagina).map((u) => ({ ...u }));
+  return mockDelay(of({ itens, total }));
+}
+
 /** Volta aos seeds originais (útil ao recarregar app em modo mock). */
 export function resetEadMocks(): void {
   detalhes = new Map<number, CursoDetalhe>([
@@ -334,4 +875,10 @@ export function resetEadMocks(): void {
   ]);
   forumPorConteudo = cloneForumMap(EAD_MOCK_FORUMThreads_SEED);
   tarefasPendentes = [...EAD_MOCK_TAREFAS_PENDENTES_SEED];
+  mockCalendarioEventos = buildMockCalendarioSeed();
+  adminNextCursoEadId = 103;
+  adminNextDisciplinaId = 10_000;
+  adminNextConteudoId = 100_000;
+  mockUsuariosEad = structuredClone(EAD_MOCK_USUARIOS_SEED);
+  mockCobrancas = structuredClone(EAD_MOCK_COBRANCAS_SEED);
 }

@@ -1,0 +1,95 @@
+@if (loading()) {
+  <div class="flex justify-center py-20"><mat-progress-spinner diameter="40" aria-label="Carregando" /></div>
+} @else {
+  @if (conteudoId(); as cid) {
+  @if (contexto(); as ctx) {
+    <ead-page-hero
+      eyebrow="Fórum do conteúdo"
+      [title]="ctx.tituloConteudo"
+      [subtitle]="ctx.nomeCurso + ' · ' + ctx.nomeDisciplina"
+    />
+  } @else {
+    <ead-page-hero eyebrow="Fórum" title="Discussão da aula" [subtitle]="'Conteúdo #' + cid" />
+  }
+
+  <ead-glass-card class="block mb-6">
+    <div class="flex flex-wrap gap-2">
+      <a mat-stroked-button class="!rounded-xl" routerLink="/forum/minhas">
+        <mat-icon>history</mat-icon>
+        Minhas interações
+      </a>
+      @if (contexto()?.cursoEadId != null) {
+        <a
+          mat-stroked-button
+          class="!rounded-xl"
+          [routerLink]="['/cursos', contexto()!.cursoEadId]"
+        >
+          <mat-icon>school</mat-icon>
+          Voltar ao curso
+        </a>
+      }
+    </div>
+  </ead-glass-card>
+
+  <div class="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-8 items-start">
+    <div class="space-y-4">
+      @for (thr of threads(); track thr.id ?? thr.criadoEm + thr.mensagem) {
+        <ead-glass-card>
+          <p class="text-sm text-[var(--ead-fg)] whitespace-pre-wrap">{{ thr.mensagem }}</p>
+          <p class="text-[11px] text-[var(--ead-muted)] mt-2">{{ autorPrincipal(thr) }} · {{ thr.criadoEm | date : 'short' }}</p>
+          @if (thr.respostas.length) {
+            <div class="mt-4 space-y-3 border-t border-[var(--ead-border)] pt-4">
+              @for (r of thr.respostas; track r.criadoEm + r.mensagem + r.alunoId) {
+                <div class="pl-3 border-l-2 border-[var(--ead-accent)] text-sm">
+                  <p class="text-[var(--ead-fg)] whitespace-pre-wrap">{{ r.mensagem }}</p>
+                  <p class="text-[11px] text-[var(--ead-muted)] mt-1">{{ autorResposta(r) }} · {{ r.criadoEm | date : 'short' }}</p>
+                </div>
+              }
+            </div>
+          }
+          <div class="mt-4 pt-4 border-t border-[var(--ead-border)]">
+            <mat-form-field appearance="outline" class="!w-full">
+              <mat-label>Responder neste tópico</mat-label>
+              <textarea
+                matInput
+                rows="2"
+                [ngModel]="respostaPorThread()[thr.id ?? '']"
+                (ngModelChange)="patchResposta(thr.id ?? '', $event)"
+                placeholder="Sua resposta…"
+              ></textarea>
+            </mat-form-field>
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              class="!rounded-xl mt-2"
+              [disabled]="busy() || !thr.id"
+              (click)="enviarResposta(thr.id)"
+            >
+              <mat-icon>reply</mat-icon>
+              Enviar resposta
+            </button>
+          </div>
+        </ead-glass-card>
+      }
+      @if (!threads().length) {
+        <div class="ead-glass-strong rounded-3xl p-8 text-[var(--ead-muted)] text-center text-sm">Nenhum tópico ainda neste conteúdo.</div>
+      }
+    </div>
+
+    <aside class="ead-glass rounded-3xl p-5 lg:sticky lg:top-24 space-y-4">
+      <p class="text-xs uppercase font-semibold tracking-[0.18em] text-[var(--ead-accent)]">Novo tópico</p>
+      <mat-form-field appearance="outline" class="!w-full">
+        <mat-label>Mensagem</mat-label>
+        <textarea matInput rows="5" [(ngModel)]="novoTopico" maxlength="1400"></textarea>
+      </mat-form-field>
+      <button mat-flat-button color="accent" type="button" class="!rounded-xl w-full" [disabled]="busy()" (click)="enviarTopico()">
+        <mat-icon>add_comment</mat-icon>
+        Publicar
+      </button>
+    </aside>
+  </div>
+  } @else {
+    <ead-page-hero eyebrow="Fórum" title="Conteúdo inválido" subtitle="Verifique o link." />
+  }
+}

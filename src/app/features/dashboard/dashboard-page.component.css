@@ -11,3 +11,35 @@
 .pulse {
   animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+.dashboard-fc-wrap {
+  --fc-border-color: var(--ead-border);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: var(--ead-surface);
+  --fc-today-bg-color: color-mix(in srgb, var(--ead-accent) 10%, transparent);
+  --fc-list-event-hover-bg-color: color-mix(in srgb, var(--ead-accent) 14%, transparent);
+}
+
+.dashboard-fc-wrap ::ng-deep .fc .fc-toolbar-title {
+  font-family: var(--font-display, 'Outfit', system-ui, sans-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ead-fg);
+}
+
+.dashboard-fc-wrap ::ng-deep .fc .fc-button {
+  border-radius: 0.75rem;
+}
+
+.dashboard-fc-wrap ::ng-deep .fc .fc-daygrid-day-number {
+  color: var(--ead-muted);
+  font-size: 0.8rem;
+}
+
+.dashboard-fc-wrap ::ng-deep .fc .fc-col-header-cell-cushion {
+  color: var(--ead-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}

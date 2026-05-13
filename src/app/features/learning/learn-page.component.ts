@@ -52,6 +52,7 @@ export class LearnPageComponent implements OnInit {
   readonly forumMsgs = signal<ForumThread[]>([]);
   readonly forumBusy = signal(false);
   novoComentario = '';
+  readonly respostaPorThread = signal<Record<string, string>>({});
 
   readonly cursoId = signal<number | null>(null);
   readonly disciplinaId = signal<number | null>(null);
@@ -160,6 +161,38 @@ export class LearnPageComponent implements OnInit {
       error: () => {
         this.forumBusy.set(false);
         this.snacks.open('Não foi possível publicar.', 'Fechar');
+      },
+    });
+  }
+
+  autorThread(t: ForumThread): string {
+    if (t.autorLogin?.trim()) return t.autorLogin.trim();
+    return `Aluno #${t.alunoId}`;
+  }
+
+  autorRespostaForum(r: { alunoId: number; autorLogin?: string | null }): string {
+    if (r.autorLogin?.trim()) return r.autorLogin.trim();
+    return `Participante #${r.alunoId}`;
+  }
+
+  patchRespostaForum(threadId: string, texto: string): void {
+    this.respostaPorThread.update((m) => ({ ...m, [threadId]: texto }));
+  }
+
+  enviarRespostaForum(threadId: string | null | undefined): void {
+    const cid = this.conteudoId();
+    if (!threadId || cid == null) return;
+    const msg = (this.respostaPorThread()[threadId] ?? '').trim();
+    if (!msg) return;
+    this.forumBusy.set(true);
+    this.forum.responderThread(threadId, msg).subscribe({
+      next: () => {
+        this.patchRespostaForum(threadId, '');
+        this.loadForum(cid);
+      },
+      error: () => {
+        this.forumBusy.set(false);
+        this.snacks.open('Não foi possível enviar a resposta.', 'Fechar');
       },
     });
   }

@@ -1,0 +1,58 @@
+<ead-page-hero
+  eyebrow="Financeiro"
+  title="Minhas cobranças"
+  subtitle="Acompanhe vencimentos e situação das cobranças dos seus cursos EAD. No calendário aparecem os vencimentos enquanto estiverem aguardando pagamento."
+/>
+
+<ead-glass-card>
+  @if (loading()) {
+    <div class="flex justify-center py-16">
+      <mat-progress-spinner diameter="40" />
+    </div>
+  } @else if (lista().length === 0) {
+    <p class="text-[var(--ead-muted)] text-center py-12">Nenhuma cobrança cadastrada para você.</p>
+  } @else {
+    <div class="overflow-x-auto rounded-2xl border border-[var(--ead-border)]">
+      <table mat-table [dataSource]="lista()" class="ead-minhas-cobrancas-table w-full min-w-[640px]">
+        <ng-container matColumnDef="curso">
+          <th mat-header-cell *matHeaderCellDef>Curso</th>
+          <td mat-cell *matCellDef="let row">{{ row.nomeCurso }}</td>
+        </ng-container>
+        <ng-container matColumnDef="titulo">
+          <th mat-header-cell *matHeaderCellDef>Título</th>
+          <td mat-cell *matCellDef="let row">{{ row.titulo }}</td>
+        </ng-container>
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let row">{{ row.tipoCobranca === 'recorrente' ? 'Recorrente' : 'Única' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="parcela">
+          <th mat-header-cell *matHeaderCellDef>Parcela</th>
+          <td mat-cell *matCellDef="let row">{{ row.indiceParcela }}</td>
+        </ng-container>
+        <ng-container matColumnDef="vencimento">
+          <th mat-header-cell *matHeaderCellDef>Vencimento</th>
+          <td mat-cell *matCellDef="let row">{{ row.dataVencimentoUtc | date : 'shortDate' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="valor">
+          <th mat-header-cell *matHeaderCellDef>Valor (R$)</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.valorCentavos != null) {
+              {{ (row.valorCentavos / 100) | number : '1.2-2' }}
+            } @else {
+              —
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Situação</th>
+          <td mat-cell *matCellDef="let row">
+            <span [class]="classeStatus(row.status)">{{ labelStatus(row.status) }}</span>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+        <tr mat-row *matRowDef="let row; columns: colunas"></tr>
+      </table>
+    </div>
+  }
+</ead-glass-card>

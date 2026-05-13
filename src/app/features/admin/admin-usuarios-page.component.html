@@ -1,0 +1,120 @@
+<ead-page-hero
+  eyebrow="Administração"
+  title="Usuários EAD"
+  subtitle="Gerencie contas da tabela usuarios_ead: filtros, paginação, inativar na grade e editar e-mail e permissão (sem exibir senha)."
+/>
+
+<ead-glass-card class="block mb-6">
+  <div class="ead-admin-users-filters">
+    <mat-form-field appearance="outline" class="ead-admin-users-filters__busca">
+      <mat-label>Buscar por e-mail</mat-label>
+      <input matInput [ngModel]="buscaTexto()" (ngModelChange)="onBuscaInput($event)" placeholder="Parte do login…" />
+      <mat-icon matSuffix class="text-[var(--ead-muted)]">search</mat-icon>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="ead-admin-users-filters__page-size">
+      <mat-label>Por página</mat-label>
+      <mat-select [ngModel]="tamanhoPagina()" (ngModelChange)="onTamanhoChange($event)">
+        <mat-option [value]="5">5</mat-option>
+        <mat-option [value]="10">10</mat-option>
+        <mat-option [value]="25">25</mat-option>
+        <mat-option [value]="50">50</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <div class="ead-admin-users-filters__actions">
+      <button
+        mat-icon-button
+        type="button"
+        class="ead-admin-users-filters__refresh !rounded-xl"
+        matTooltip="Atualizar lista"
+        aria-label="Atualizar lista"
+        (click)="carregar()"
+        [disabled]="loading()"
+      >
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+</ead-glass-card>
+
+<ead-glass-card>
+  @if (loading()) {
+    <div class="flex justify-center py-16">
+      <mat-progress-spinner diameter="40" aria-label="Carregando" />
+    </div>
+  } @else {
+    <div class="overflow-x-auto rounded-2xl border border-[var(--ead-border)]">
+      <table mat-table [dataSource]="itens()" class="ead-admin-users-table w-full min-w-[640px]">
+        <ng-container matColumnDef="login">
+          <th mat-header-cell *matHeaderCellDef>E-mail</th>
+          <td mat-cell *matCellDef="let row">{{ row.login }}</td>
+        </ng-container>
+        <ng-container matColumnDef="perfilNome">
+          <th mat-header-cell *matHeaderCellDef>Permissão</th>
+          <td mat-cell *matCellDef="let row" class="capitalize">{{ row.perfilNome }}</td>
+        </ng-container>
+        <ng-container matColumnDef="ativo">
+          <th mat-header-cell *matHeaderCellDef>Situação</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.ativo) {
+              <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Ativo</span>
+            } @else {
+              <span class="text-xs font-semibold text-[var(--ead-muted)]">Inativo</span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="ultimoAcessoUtc">
+          <th mat-header-cell *matHeaderCellDef>Último acesso</th>
+          <td mat-cell *matCellDef="let row">{{ row.ultimoAcessoUtc ? (row.ultimoAcessoUtc | date : 'short') : '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="!text-right">Ações</th>
+          <td mat-cell *matCellDef="let row" class="!text-right whitespace-nowrap">
+            <button
+              mat-icon-button
+              type="button"
+              class="ead-admin-action-btn !rounded-xl"
+              matTooltip="Editar e-mail e permissão"
+              (click)="abrirEdicao(row)"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            @if (row.ativo) {
+              <button
+                mat-icon-button
+                color="warn"
+                type="button"
+                class="ead-admin-action-btn !rounded-xl"
+                matTooltip="Inativar usuário"
+                (click)="alternarAtivo(row)"
+              >
+                <mat-icon>person_off</mat-icon>
+              </button>
+            } @else {
+              <button
+                mat-icon-button
+                color="primary"
+                type="button"
+                class="ead-admin-action-btn !rounded-xl"
+                matTooltip="Reativar usuário"
+                (click)="alternarAtivo(row)"
+              >
+                <mat-icon>person_add</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+    <mat-paginator
+      class="ead-admin-paginator !bg-transparent mt-4"
+      [length]="total()"
+      [pageIndex]="paginatorPageIndex()"
+      [pageSize]="tamanhoPagina()"
+      [pageSizeOptions]="[5, 10, 25, 50]"
+      [showFirstLastButtons]="true"
+      (page)="onPage($event)"
+    />
+  }
+</ead-glass-card>

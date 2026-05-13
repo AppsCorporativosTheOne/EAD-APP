@@ -196,12 +196,142 @@
   color: inherit;
 }
 
+/*
+ * FullCalendar — tema escuro (html.dark): a biblioteca assume fundo claro; sem overrides
+ * os blocos de evento ficam com texto escuro sobre fundo escuro (ilegível).
+ */
+.dark .fc {
+  --fc-border-color: var(--ead-border);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: var(--ead-surface);
+  --fc-neutral-text-color: var(--ead-muted);
+  --fc-highlight-color: color-mix(in srgb, var(--ead-accent) 20%, transparent);
+  --fc-today-bg-color: color-mix(in srgb, var(--ead-accent) 14%, transparent);
+  --fc-now-indicator-color: var(--ead-accent);
+}
+
+.dark .fc .fc-toolbar-title {
+  color: var(--ead-fg);
+}
+
+.dark .fc .fc-button {
+  background-color: color-mix(in srgb, var(--ead-elevated) 94%, transparent);
+  border-color: var(--ead-border);
+  color: var(--ead-fg);
+}
+
+.dark .fc .fc-button:hover {
+  background-color: color-mix(in srgb, var(--ead-accent) 24%, var(--ead-elevated));
+  border-color: color-mix(in srgb, var(--ead-muted) 55%, transparent);
+  color: var(--ead-fg);
+}
+
+.dark .fc .fc-button-primary:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ead-accent) 40%, #1e293b);
+  border-color: var(--ead-accent);
+  color: var(--ead-fg);
+}
+
+.dark .fc .fc-col-header-cell-cushion,
+.dark .fc .fc-daygrid-day-number {
+  color: var(--ead-muted);
+}
+
+.dark .fc .fc-daygrid-more-link {
+  color: var(--ead-accent);
+}
+
+/* Eventos em barra (mês / timegrid) — neutraliza backgroundColor inline claro demais */
+.dark .fc .fc-h-event {
+  background-color: color-mix(in srgb, var(--ead-accent) 40%, #1e293b) !important;
+  border-color: color-mix(in srgb, var(--ead-accent) 70%, #334155) !important;
+}
+
+.dark .fc .fc-h-event .fc-event-main,
+.dark .fc .fc-h-event .fc-event-title,
+.dark .fc .fc-h-event .fc-event-time {
+  color: var(--ead-fg) !important;
+}
+
+.dark .fc .fc-daygrid-block-event .fc-event-title,
+.dark .fc .fc-daygrid-block-event .fc-event-time {
+  color: var(--ead-fg) !important;
+}
+
+/* Eventos em “ponto” (mês denso) */
+.dark .fc .fc-daygrid-dot-event .fc-event-title {
+  color: var(--ead-fg) !important;
+}
+
+.dark .fc .fc-daygrid-dot-event .fc-daygrid-event-dot {
+  border-color: var(--ead-accent) !important;
+  background-color: var(--ead-accent) !important;
+}
+
+.dark .fc .fc-timegrid-slot-label-cushion {
+  color: var(--ead-muted);
+}
+
+.dark .fc .fc-timegrid-event {
+  background-color: color-mix(in srgb, var(--ead-accent) 38%, #1e293b) !important;
+  border-color: var(--ead-accent) !important;
+}
+
+.dark .fc .fc-timegrid-event .fc-event-main,
+.dark .fc .fc-timegrid-event .fc-event-title {
+  color: var(--ead-fg) !important;
+}
+
+.dark .fc .fc-list-day-cushion,
+.dark .fc .fc-list-event-title,
+.dark .fc .fc-list-event-title a {
+  color: var(--ead-fg);
+}
+
+.dark .fc .fc-list-event-time {
+  color: var(--ead-muted);
+}
+
+.dark .fc .fc-popover {
+  background: var(--ead-elevated);
+  border-color: var(--ead-border);
+  box-shadow: var(--ead-shadow-glass);
+}
+
+.dark .fc .fc-popover-header {
+  background: color-mix(in srgb, var(--ead-surface) 88%, transparent);
+  color: var(--ead-fg);
+}
+
 .mat-drawer-side {
   border-right-color: var(--ead-border) !important;
 }
 
 .cdk-overlay-container {
   z-index: 1200;
+}
+
+/*
+ * MatDialog no CDK overlay: com tema prebuilt, a superfície pode ficar clara em html.dark
+ * enquanto --ead-* já está no escuro — alinhar o painel aos tokens do layout.
+ */
+html.dark .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+  background: color-mix(in srgb, var(--ead-elevated) 98%, transparent);
+  color: var(--ead-fg);
+  border: 1px solid var(--ead-border);
+  box-shadow: var(--ead-shadow-glass);
+}
+
+html.dark .mat-mdc-dialog-container .mat-mdc-dialog-title {
+  color: var(--ead-fg);
+}
+
+html.dark .mat-mdc-dialog-container .mat-mdc-dialog-content {
+  color: var(--ead-fg);
+}
+
+html.dark .mat-mdc-dialog-container .mat-mdc-dialog-actions {
+  border-top: 1px solid color-mix(in srgb, var(--ead-border) 85%, transparent);
 }
 
 .ead-skip-link {

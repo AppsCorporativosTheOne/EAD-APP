@@ -1,0 +1,83 @@
+<ead-page-hero
+  eyebrow="Correção"
+  title="Entregas de tarefas"
+  subtitle="Baixe arquivos enviados pelos alunos, registre nota e comentário de correção. Administradores e professores compartilham esta fila conforme a API."
+/>
+
+<div class="flex flex-wrap items-center gap-4 mb-8">
+  <mat-slide-toggle [ngModel]="mostrarTodas()" (ngModelChange)="mostrarTodas.set($event); refresh()">
+    Mostrar todas (inclui já avaliadas)
+  </mat-slide-toggle>
+  <button mat-stroked-button type="button" class="!rounded-xl" (click)="refresh()" [disabled]="loading()">
+    <mat-icon>refresh</mat-icon>
+    Atualizar
+  </button>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="!rounded-full mb-10" aria-label="Carregando" />
+} @else {
+  <div class="flex flex-col gap-6">
+    @for (e of lista(); track e.id) {
+      <ead-glass-card>
+        <div class="flex flex-col xl:flex-row gap-6">
+          <div class="flex-1 space-y-2 min-w-0">
+            <p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--ead-accent)]">
+              {{ e.nomeCurso }} · {{ e.nomeDisciplina }}
+            </p>
+            <p class="text-lg font-display font-semibold text-[var(--ead-fg)]">{{ e.tituloConteudo }}</p>
+            <p class="text-sm text-[var(--ead-muted)]">
+              Aluno #{{ e.estudanteId }} · entregue em {{ e.entregueEm | date : 'short' }}
+              @if (!e.pendenteCorrecao && e.nota != null) {
+                <span class="block mt-1 text-[var(--ead-accent)]">Nota: {{ e.nota }} · {{ e.avaliadoEm | date : 'short' }}</span>
+              }
+            </p>
+            @if (e.observacao) {
+              <p class="text-sm text-[var(--ead-fg)] whitespace-pre-wrap border-l-2 border-[var(--ead-accent)] pl-3">{{ e.observacao }}</p>
+            }
+          </div>
+          <div class="flex flex-col gap-3 shrink-0 min-w-[240px]">
+            @if (e.urlArquivo) {
+              <a mat-stroked-button class="!rounded-xl" target="_blank" rel="noopener" [href]="e.urlArquivo">
+                <mat-icon>download</mat-icon>
+                Abrir / baixar arquivo
+              </a>
+            } @else {
+              <span class="text-xs text-[var(--ead-muted)]">Sem URL de arquivo na entrega.</span>
+            }
+            <mat-form-field appearance="outline" class="!w-full">
+              <mat-label>Nota</mat-label>
+              <input matInput [ngModel]="notasRascunho()[e.id]" (ngModelChange)="patchNota(e.id, $event)" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="!w-full">
+              <mat-label>Comentário ao aluno</mat-label>
+              <textarea
+                matInput
+                rows="2"
+                [ngModel]="comentariosRascunho()[e.id]"
+                (ngModelChange)="patchComentario(e.id, $event)"
+              ></textarea>
+            </mat-form-field>
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              class="!rounded-xl"
+              [disabled]="isSaving(e.id)"
+              (click)="avaliar(e)"
+            >
+              <mat-icon>grade</mat-icon>
+              Registrar avaliação
+            </button>
+          </div>
+        </div>
+      </ead-glass-card>
+    }
+    @if (!lista().length) {
+      <div class="ead-glass-strong rounded-3xl py-14 px-10 text-center text-[var(--ead-muted)]">
+        <mat-icon class="opacity-70 mb-4" style="font-size: 40px" aria-hidden="true">inbox</mat-icon>
+        <p class="text-lg font-display font-medium text-[var(--ead-fg)]">Nenhuma entrega neste filtro</p>
+      </div>
+    }
+  </div>
+}

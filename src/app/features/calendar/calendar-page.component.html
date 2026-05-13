@@ -1,0 +1,112 @@
+<ead-page-hero
+  eyebrow="Agenda"
+  title="Calendário institucional"
+  [subtitle]="adminUiHint()"
+/>
+
+<div class="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-8 items-start">
+  <ead-glass-card>
+    <div class="ead-fc-wrap min-h-[560px] md:min-h-[640px]">
+      <full-calendar #calendar [options]="calendarOptions()" />
+    </div>
+  </ead-glass-card>
+
+  @if (podeEditar()) {
+    <ead-glass-card class="lg:sticky lg:top-24">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--ead-accent)]">
+            @if (editorMode() === 'create') { Novo evento } @else { Editar evento }
+          </p>
+          <p class="text-xs text-[var(--ead-muted)] mt-1">
+            Selecione uma faixa no calendário para criar ou clique em um evento para editar.
+          </p>
+        </div>
+        <button mat-icon-button type="button" class="!rounded-xl" (click)="closeEditor()" [disabled]="editorBusy() || editorDeleteBusy()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      @if (!editorOpen()) {
+        <div class="mt-6 rounded-2xl border border-[var(--ead-border)] bg-[color-mix(in_srgb,var(--ead-elevated)_55%,transparent)] px-4 py-6 text-sm text-[var(--ead-muted)]">
+          Editor fechado. Para abrir:
+          <ul class="mt-2 list-disc pl-5 space-y-1">
+            <li>Selecione um intervalo no calendário (criar)</li>
+            <li>Clique em um evento (editar/excluir)</li>
+          </ul>
+        </div>
+      } @else {
+        <div class="mt-5 space-y-4">
+          <mat-form-field appearance="outline" class="!w-full">
+            <mat-label>Título</mat-label>
+            <input matInput [ngModel]="formTitle()" (ngModelChange)="formTitle.set($event)" placeholder="Ex.: Prova presencial" />
+          </mat-form-field>
+
+          <mat-slide-toggle
+            class="calendar-toggle"
+            [ngModel]="formAllDay()"
+            (ngModelChange)="onAllDayChange($event)"
+          >
+            Dia inteiro
+          </mat-slide-toggle>
+
+          <mat-form-field appearance="outline" class="!w-full">
+            <mat-label>Início</mat-label>
+            <input
+              matInput
+              [matDatepicker]="pickerInicio"
+              [ngModel]="formStartAt()"
+              (ngModelChange)="onStartModel($event)"
+              placeholder="DD/MM/AAAA"
+            />
+            <mat-datepicker-toggle matSuffix [for]="pickerInicio"></mat-datepicker-toggle>
+            <mat-datepicker #pickerInicio></mat-datepicker>
+            @if (startError()) {
+              <mat-error>{{ startError() }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="!w-full">
+            <mat-label>Fim</mat-label>
+            <input
+              matInput
+              [matDatepicker]="pickerFim"
+              [ngModel]="formEndAt()"
+              (ngModelChange)="onEndModel($event)"
+              placeholder="DD/MM/AAAA"
+              [disabled]="formAllDay()"
+            />
+            <mat-datepicker-toggle matSuffix [for]="pickerFim" [disabled]="formAllDay()"></mat-datepicker-toggle>
+            <mat-datepicker #pickerFim></mat-datepicker>
+            @if (endError()) {
+              <mat-error>{{ endError() }}</mat-error>
+            }
+            @if (!endError() && rangeError()) {
+              <mat-error>{{ rangeError() }}</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              class="!rounded-xl"
+              (click)="salvarEvento()"
+              [disabled]="editorBusy() || editorDeleteBusy() || !canSave()"
+            >
+              <mat-icon>save</mat-icon>
+              Salvar
+            </button>
+            @if (editorMode() === 'edit') {
+              <button mat-stroked-button color="warn" type="button" class="!rounded-xl" (click)="excluirEvento()" [disabled]="editorBusy() || editorDeleteBusy()">
+                <mat-icon>delete</mat-icon>
+                Excluir
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </ead-glass-card>
+  }
+</div>

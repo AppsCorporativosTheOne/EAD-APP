@@ -1,0 +1,21 @@
+.ead-minhas-cobrancas-table .mat-mdc-header-cell {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ead-muted) !important;
+  font-weight: 600;
+}
+
+.ead-minhas-cobrancas-table .mat-mdc-cell {
+  color: var(--ead-fg) !important;
+  font-size: 0.9375rem;
+}
+
+.ead-minhas-cobrancas-table .mat-mdc-cell,
+.ead-minhas-cobrancas-table .mat-mdc-header-cell {
+  border-bottom-color: var(--ead-border);
+}
+
+.ead-minhas-cobrancas-table .mat-mdc-row:hover .mat-mdc-cell {
+  background-color: color-mix(in srgb, var(--ead-elevated) 45%, transparent);
+}

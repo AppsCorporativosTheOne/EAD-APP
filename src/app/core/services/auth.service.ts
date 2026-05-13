@@ -22,6 +22,30 @@ import type {
 
 const TOKEN_KEY = 'ead_access_token';
 const LOGIN_SNAPSHOT_KEY = 'ead_login_snap';
+const EAD_ROLE_KEY = 'ead_role';
+
+function decodeEadRoleFromJwt(token: string | null): string | null {
+  if (!token) return null;
+  try {
+    const parts = token.split('.');
+    if (parts.length < 2) return null;
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = typeof atob !== 'undefined' ? atob(b64) : '';
+    const payload = JSON.parse(json) as { ead_role?: string };
+    return payload.ead_role?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+function readInitialEadRole(): string | null {
+  if (typeof localStorage === 'undefined') return null;
+  const stored = localStorage.getItem(EAD_ROLE_KEY);
+  if (stored) return stored;
+  const tok = localStorage.getItem(TOKEN_KEY);
+  if (!tok) return null;
+  return decodeEadRoleFromJwt(tok) ?? 'aluno';
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -32,9 +56,15 @@ export class AuthService {
     typeof localStorage !== 'undefined' ? localStorage.getItem(TOKEN_KEY) : null,
   );
 
+  private readonly eadRoleInternal = signal<string | null>(readInitialEadRole());
+
   readonly token = this.tokenInternal.asReadonly();
+  readonly eadRole = this.eadRoleInternal.asReadonly();
 
   readonly isAuthenticated = computed(() => !!this.tokenInternal());
+  readonly isAdministrador = computed(() => this.eadRoleInternal() === 'administrador');
+  readonly isProfessor = computed(() => this.eadRoleInternal() === 'professor');
+  readonly isAluno = computed(() => this.eadRoleInternal() === 'aluno');
 
   private base(): string {
     return environment.apiBaseUrl;
@@ -49,10 +79,7 @@ export class AuthService {
     if (environment.useData) {
       return mockAuthLogin$(body.login).pipe(
         tap((res) => {
-          this.persistToken(res.accessToken);
-          if (res.login) {
-            localStorage.setItem(LOGIN_SNAPSHOT_KEY, res.login);
-          }
+          this.persistAfterLogin(res);
         }),
       );
     }
@@ -63,10 +90,7 @@ export class AuthService {
       })
       .pipe(
         tap((res) => {
-          this.persistToken(res.accessToken);
-          if (res.login) {
-            localStorage.setItem(LOGIN_SNAPSHOT_KEY, res.login);
-          }
+          this.persistAfterLogin(res);
         }),
       );
   }
@@ -74,7 +98,9 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(LOGIN_SNAPSHOT_KEY);
+    localStorage.removeItem(EAD_ROLE_KEY);
     this.tokenInternal.set(null);
+    this.eadRoleInternal.set(null);
     void this.router.navigate(['/entrada']);
   }
 
@@ -124,5 +150,15 @@ export class AuthService {
   private persistToken(t: string): void {
     localStorage.setItem(TOKEN_KEY, t);
     this.tokenInternal.set(t);
+  }
+
+  private persistAfterLogin(res: AuthResponse): void {
+    this.persistToken(res.accessToken);
+    if (res.login) {
+      localStorage.setItem(LOGIN_SNAPSHOT_KEY, res.login);
+    }
+    const role = res.eadRole?.trim() || decodeEadRoleFromJwt(res.accessToken) || 'aluno';
+    localStorage.setItem(EAD_ROLE_KEY, role);
+    this.eadRoleInternal.set(role);
   }
 }

@@ -1,0 +1,185 @@
+<ead-page-hero
+  eyebrow="Administração"
+  title="Matriz curricular EAD"
+  subtitle="Monte cursos, disciplinas e conteúdos (vídeo, texto, slides, tarefa) de forma incremental. A trilha fica disponível para todos os alunos matriculados no curso."
+/>
+
+@if (loadingLista()) {
+  <mat-progress-bar mode="indeterminate" class="!rounded-full mb-8" aria-label="Carregando" />
+} @else {
+  <ead-glass-card class="block mb-8">
+    <p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--ead-accent)] mb-4">Novo curso EAD</p>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+      <mat-form-field appearance="outline" class="!w-full">
+        <mat-label>Curso acadêmico (id)</mat-label>
+        <input matInput type="number" [(ngModel)]="novoCursoAcademicoId" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="!w-full md:col-span-2">
+        <mat-label>Nome do curso EAD</mat-label>
+        <input matInput [(ngModel)]="novoCursoNome" />
+      </mat-form-field>
+      <div class="flex items-center gap-3 pb-2">
+        <mat-slide-toggle [(ngModel)]="novoCursoSequencial">Sequencial</mat-slide-toggle>
+      </div>
+    </div>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      class="!rounded-xl mt-4"
+      [disabled]="saving()"
+      (click)="criarCurso()"
+    >
+      <mat-icon>add</mat-icon>
+      Criar curso
+    </button>
+  </ead-glass-card>
+
+  <div class="grid lg:grid-cols-[280px_minmax(0,1fr)] gap-8 items-start">
+    <aside class="ead-glass rounded-3xl p-4 space-y-2">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-ead-muted px-2">Cursos EAD</p>
+      @for (c of cursos(); track c.cursoEadId) {
+        <button
+          type="button"
+          class="w-full text-left rounded-xl px-3 py-3 ead-transition border hover:bg-ead-elevated/60"
+          [ngClass]="cursoSelecionadoId() === c.cursoEadId ? 'border-[var(--ead-accent)]' : 'border-transparent'"
+          (click)="selecionarCurso(c.cursoEadId)"
+        >
+          <span class="font-medium text-[var(--ead-fg)] block truncate">{{ c.nome }}</span>
+          <span class="text-xs text-[var(--ead-muted)]">#{{ c.cursoEadId }} · acad. {{ c.cursoAcademicoId }}</span>
+        </button>
+      }
+      @if (!cursos().length) {
+        <p class="text-sm text-[var(--ead-muted)] px-2 py-6">Nenhum curso cadastrado.</p>
+      }
+    </aside>
+
+    <section class="space-y-6">
+      @if (cursoSelecionadoId(); as cid) {
+        @if (loadingDetalhe()) {
+          <mat-progress-bar mode="indeterminate" class="!rounded-full" />
+        } @else {
+          @if (detalhe(); as d) {
+          <ead-glass-card>
+            <div class="flex flex-col md:flex-row md:items-center gap-4">
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--ead-accent)]">Curso selecionado</p>
+                <h2 class="font-display text-xl font-semibold text-[var(--ead-fg)] mt-1">{{ d.nome }}</h2>
+                <p class="text-sm text-[var(--ead-muted)] mt-1">
+                  Sequencial: {{ d.sequencial ? 'sim' : 'não' }} · {{ d.disciplinas.length }} disciplina(s)
+                </p>
+              </div>
+            </div>
+          </ead-glass-card>
+
+          <ead-glass-card>
+            <p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--ead-accent)] mb-4">Nova disciplina</p>
+            <div class="grid md:grid-cols-3 gap-4 items-end">
+              <mat-form-field appearance="outline" class="!w-full md:col-span-2">
+                <mat-label>Nome</mat-label>
+                <input matInput [(ngModel)]="novaDisciplinaNome" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="!w-full">
+                <mat-label>Ordem</mat-label>
+                <input matInput type="number" [(ngModel)]="novaDisciplinaOrdem" />
+              </mat-form-field>
+            </div>
+            <button mat-stroked-button type="button" class="!rounded-xl mt-2" [disabled]="saving()" (click)="criarDisciplina()">
+              <mat-icon>playlist_add</mat-icon>
+              Adicionar disciplina
+            </button>
+          </ead-glass-card>
+
+          @for (disc of d.disciplinas; track disc.id) {
+            <mat-expansion-panel class="!rounded-2xl !shadow-none !border !border-[var(--ead-border)] !bg-[color-mix(in_srgb,var(--ead-elevated)_55%,transparent)]">
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <span class="font-display font-medium">{{ disc.nome }}</span>
+                </mat-panel-title>
+                <mat-panel-description> {{ disc.conteudos.length }} itens </mat-panel-description>
+              </mat-expansion-panel-header>
+
+              <div class="space-y-3 pb-2">
+                @for (item of disc.conteudos; track item.id) {
+                  <div
+                    class="rounded-xl border border-[var(--ead-border)] px-3 py-2 flex flex-wrap gap-2 justify-between text-sm"
+                  >
+                    <span class="text-[var(--ead-fg)] font-medium">{{ item.titulo }}</span>
+                    <span class="text-[var(--ead-muted)] uppercase text-xs">{{ item.tipo }} · ordem {{ item.ordem }}</span>
+                  </div>
+                }
+              </div>
+
+              <div class="border-t border-[var(--ead-border)] pt-4 mt-2 space-y-3">
+                <p class="text-xs text-[var(--ead-muted)]">Incluir conteúdo nesta disciplina (pode deixar URLs em branco e completar depois)</p>
+                <div class="grid md:grid-cols-2 gap-3">
+                  <mat-form-field appearance="outline" class="!w-full">
+                    <mat-label>Título</mat-label>
+                    <input matInput [ngModel]="formDisc(disc).titulo" (ngModelChange)="patchForm(disc.id, { titulo: $event })" />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="!w-full">
+                    <mat-label>Tipo</mat-label>
+                    <mat-select [ngModel]="formDisc(disc).tipo" (ngModelChange)="patchForm(disc.id, { tipo: $event })">
+                      <mat-option [value]="1">Vídeo</mat-option>
+                      <mat-option [value]="2">Slides</mat-option>
+                      <mat-option [value]="3">Texto</mat-option>
+                      <mat-option [value]="4">Tarefa</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="!w-full">
+                    <mat-label>Ordem na trilha</mat-label>
+                    <input
+                      matInput
+                      type="number"
+                      [ngModel]="formDisc(disc).ordem"
+                      (ngModelChange)="patchForm(disc.id, { ordem: $event === '' ? null : +$event })"
+                    />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="!w-full">
+                    <mat-label>Duração (seg.) vídeo</mat-label>
+                    <input
+                      matInput
+                      type="number"
+                      [ngModel]="formDisc(disc).duracaoSegundos"
+                      (ngModelChange)="patchForm(disc.id, { duracaoSegundos: $event === '' ? null : +$event })"
+                    />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="!w-full md:col-span-2">
+                    <mat-label>URL vídeo</mat-label>
+                    <input matInput [ngModel]="formDisc(disc).urlVideo" (ngModelChange)="patchForm(disc.id, { urlVideo: $event })" />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="!w-full md:col-span-2">
+                    <mat-label>URL slides / PDF</mat-label>
+                    <input matInput [ngModel]="formDisc(disc).urlSlides" (ngModelChange)="patchForm(disc.id, { urlSlides: $event })" />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="!w-full md:col-span-2">
+                    <mat-label>Texto (material escrito)</mat-label>
+                    <textarea
+                      matInput
+                      rows="3"
+                      [ngModel]="formDisc(disc).conteudoTexto"
+                      (ngModelChange)="patchForm(disc.id, { conteudoTexto: $event })"
+                    ></textarea>
+                  </mat-form-field>
+                </div>
+                <button mat-flat-button color="accent" type="button" class="!rounded-xl" [disabled]="saving()" (click)="criarConteudo(disc)">
+                  <mat-icon>post_add</mat-icon>
+                  Salvar conteúdo
+                </button>
+              </div>
+            </mat-expansion-panel>
+          }
+          } @else {
+            <div class="ead-glass-strong rounded-3xl p-10 text-[var(--ead-muted)] text-center">
+              Não foi possível exibir a matriz deste curso.
+            </div>
+          }
+        }
+      } @else {
+        <div class="ead-glass-strong rounded-3xl p-10 text-[var(--ead-muted)] text-center">
+          Selecione um curso à esquerda para editar a matriz.
+        </div>
+      }
+    </section>
+  </div>
+}

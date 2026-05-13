@@ -1,0 +1,50 @@
+<ead-page-hero
+  eyebrow="Comunidade"
+  title="Minhas perguntas e tópicos"
+  subtitle="Veja onde você participou, abra o fórum do conteúdo para continuar a conversa e acompanhar respostas."
+/>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="!rounded-full mb-10" aria-label="Carregando" />
+} @else {
+  <div class="flex flex-col gap-4">
+    @for (row of itens(); track row.threadId + row.criadoEm) {
+      <ead-glass-card>
+        <div class="flex flex-col md:flex-row md:items-start gap-4">
+          <div class="flex-1 min-w-0 space-y-2">
+            @if (row.nomeCurso) {
+              <p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--ead-accent)]">
+                {{ row.nomeCurso }}
+                @if (row.nomeDisciplina) {
+                  <span> · {{ row.nomeDisciplina }}</span>
+                }
+                @if (row.tituloConteudo) {
+                  <span> · {{ row.tituloConteudo }}</span>
+                }
+              </p>
+            }
+            <p class="text-[var(--ead-fg)] text-sm whitespace-pre-wrap">{{ row.mensagem }}</p>
+            <p class="text-[11px] text-[var(--ead-muted)]">
+              {{ row.criadoEm | date : 'short' }} · {{ row.respostasCount }} resposta(s)
+            </p>
+          </div>
+          <div class="shrink-0 flex flex-wrap gap-2">
+            @if (linkConteudo(row); as segs) {
+              <a mat-stroked-button class="!rounded-xl" [routerLink]="segs">
+                <mat-icon>forum</mat-icon>
+                Abrir fórum
+              </a>
+            }
+          </div>
+        </div>
+      </ead-glass-card>
+    }
+    @if (!itens().length) {
+      <div class="ead-glass-strong rounded-3xl py-14 px-10 text-center text-[var(--ead-muted)]">
+        <p class="text-lg font-display font-medium text-[var(--ead-fg)]">Ainda sem interações</p>
+        <p class="mt-2 max-w-md mx-auto">Quando você publicar ou responder em um fórum de aula, tudo aparece aqui.</p>
+        <a mat-flat-button color="primary" routerLink="/cursos" class="!rounded-xl mt-6">Ir aos cursos</a>
+      </div>
+    }
+  </div>
+}
